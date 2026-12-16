@@ -1,0 +1,7 @@
+node_modules/
+# 验收报告是产物，不进仓库（结论写进 docs / README）
+reports/*.json
+reports/*.md
+# full 档目录十几万条，按需生成
+cases/catalog-full.json
+*.log

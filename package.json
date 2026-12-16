@@ -1,0 +1,24 @@
+{
+  "name": "websocket-hook-goat",
+  "version": "0.1.0",
+  "description": "WebSocket 逆向能力靶场：为 websocket-hook 提供可机器验收的场景矩阵",
+  "type": "module",
+  "license": "MIT",
+  "repository": "https://github.com/JSREI/websocket-hook-goat",
+  "scripts": {
+    "generate": "node tools/generate.mjs",
+    "serve": "node server/main.mjs",
+    "verify": "node tools/verify.mjs",
+    "verify:smoke": "node tools/verify.mjs --tier smoke",
+    "verify:standard": "node tools/verify.mjs --tier standard",
+    "verify:full": "node tools/verify.mjs --tier full",
+    "verify:changed": "node tools/verify.mjs --changed",
+    "test": "node test/unit/run.mjs",
+    "all": "npm run generate && npm test && npm run verify:standard && npm run matrix",
+    "verify:full:gen": "node tools/generate.mjs --full",
+    "matrix": "node tools/matrix.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
