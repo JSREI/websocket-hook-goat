@@ -9,14 +9,30 @@
 import fs from "node:fs";
 import net from "node:net";
 
+/**
+ * 候选浏览器的优先顺序
+ *
+ * 为什么 136 排在 147 前面：
+ * Chrome 147 引入了 Local Network Access（LNA）权限门 —— 没有任何权限时，
+ * 页面发往 localhost 的文档导航与 WebSocket 会静默挂起（连 CDP 的
+ * Page.navigate 都不返回）。它拦的是**页面到本机的网络访问**，
+ * 而靶场的全部流量都是「页面 ↔ 本地靶场服务端」，所以 147 直接跑不起来。
+ *
+ * 这不是靶场代码的问题：实测同一份代码在 Chrome 136 上全绿，
+ * 在 147 上连 /health 都导航不过去（`data:` / `file:` 正常）。
+ * 用户机器上装的是哪个版本，就用哪个 —— 所以这里只把**已知可用**的放前面，
+ * 并把 147 留作最后兜底（未来若 LNA 有可用开关或权限模型变化，它仍是候选）。
+ *
+ * 若需要强指定，设 `CHROME_PATH` 即可，优先级高于本列表。
+ */
 const CHROME_CANDIDATES = [
-    "/home/cc11001100/.cache/ms-playwright/chromium-1217/chrome-linux64/chrome",
-    "/home/cc11001100/.cache/ms-playwright/chromium-1217/chrome-linux/chrome",
     "/home/cc11001100/.cache/ms-playwright/chromium-1169/chrome-linux/chrome",
     "/home/cc11001100/.cache/ms-playwright/chromium-1140/chrome-linux/chrome",
-    "/usr/bin/google-chrome",
     "/usr/bin/chromium",
     "/usr/bin/chromium-browser",
+    "/usr/bin/google-chrome",
+    "/home/cc11001100/.cache/ms-playwright/chromium-1217/chrome-linux64/chrome",
+    "/home/cc11001100/.cache/ms-playwright/chromium-1217/chrome-linux/chrome",
 ];
 
 export function sleep(ms) {

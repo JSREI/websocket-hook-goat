@@ -24,6 +24,7 @@ import path from "node:path";
 import url from "node:url";
 
 import { Connection } from "./connection.mjs";
+import { buildCase, indexOfMegaId } from "./case-space.mjs";
 
 const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -41,7 +42,68 @@ export async function startServer(options = {}) {
     const cases = options.cases ?? {};
     const root = options.root ?? ROOT;
     /** 服务端侧事件流，验证器通过 /__server-events 读取 */
-    const events = [];
+    /**
+     * 服务端事件流：按 case 分桶，且有界保留
+     *
+     * 为什么要分桶 + 有界：
+     * 早期实现是一个全局数组，`/__server-events` 每次返回「本次进程的全部事件」。
+     * 在大档位下，这个响应会随运行时间线性膨胀 —— 二进制载荷的 base64
+     * 更是几十 KB 一条。实测后果是：跑到几百条以后，单次拉取从毫秒级
+     * 变成几十 MB，case 开始偶发超时，报告里出现「页面探针不可用」
+     * 这种与 hook 无关的假失败。
+     *
+     * 现在：每个 case 一个桶；桶总数有上限（够覆盖并发窗口），
+     * 超出的按最早插入顺序淘汰。查询走 `?case=<id>`，响应大小与历史无关。
+     */
+    const eventsByCase = new Map();
+    const EVENT_CASE_LIMIT = 512;
+
+    function recordEvent(event) {
+        const caseId = event.caseId ?? "";
+        let bucket = eventsByCase.get(caseId);
+        if (!bucket) {
+            bucket = [];
+            eventsByCase.set(caseId, bucket);
+            if (eventsByCase.size > EVENT_CASE_LIMIT) {
+                const oldest = eventsByCase.keys().next().value;
+                eventsByCase.delete(oldest);
+            }
+        }
+        if (bucket.length < 4096) {
+            bucket.push(event);
+        }
+    }
+    /**
+     * mega 档的 case 只在「用到的这一瞬间」构造
+     *
+     * 空间有几百亿条，不能预生成也不能缓存成表；但同一个 case 会被
+     * 「页面渲染 + 一条或多条连接升级」重复请求，缓存少量就能省掉重复解析。
+     * 缓存是纯函数结果的 memo，不会改变任何 case 的语义。
+     */
+    const megaCache = new Map();
+    const MEGA_CACHE_LIMIT = 2048;
+
+    function resolveCase(caseId) {
+        if (cases[caseId]) {
+            return cases[caseId];
+        }
+        const index = indexOfMegaId(caseId);
+        if (index === null) {
+            return undefined;
+        }
+        if (megaCache.has(index)) {
+            return megaCache.get(index);
+        }
+        const built = buildCase(index);
+        if (!built) {
+            return undefined;
+        }
+        if (megaCache.size >= MEGA_CACHE_LIMIT) {
+            megaCache.clear();
+        }
+        megaCache.set(index, built);
+        return built;
+    }
     /**
      * 已升级的 WebSocket socket
      *
@@ -55,7 +117,7 @@ export async function startServer(options = {}) {
     const server = http.createServer((request, response) => {
         const parsed = new url.URL(request.url ?? "/", "http://127.0.0.1");
         try {
-            routeHttp(request, response, parsed, cases, root, events);
+            routeHttp(request, response, parsed, resolveCase, root, eventsByCase, cases);
         } catch (error) {
             response.writeHead(500, {"Content-Type": "text/plain; charset=utf-8"});
             response.end(`靶场服务端错误：${String(error && error.stack || error)}`);
@@ -73,14 +135,17 @@ export async function startServer(options = {}) {
         socket.on("close", () => sockets.delete(socket));
         const caseId = parsed.searchParams.get("case") ?? "";
         const tag = parsed.searchParams.get("tag") ?? "";
-        const caseDef = cases[caseId];
+        const caseDef = resolveCase(caseId);
         // 找不到 case 时仍允许连接，用默认 echo：让「页面能连上」这类基础断言始终成立
         const script = chooseScript(caseDef, tag);
         const connection = new Connection(socket, {
             script,
+            // 子协议覆盖：页面声明 list、服务端选 superchat，是真实的协商结果
+            protocol: caseDef && caseDef.expect && caseDef.expect.connection
+                ? caseDef.expect.connection.protocol : undefined,
             path: parsed.pathname,
             onEvent: event => {
-                events.push({
+                recordEvent({
                     ...event,
                     caseId,
                     tag,
@@ -106,7 +171,10 @@ export async function startServer(options = {}) {
     return {
         port,
         origin: `http://127.0.0.1:${port}`,
-        events,
+        /** 按 case 取事件（兼容旧调用） */
+        eventsOf(caseId) {
+            return eventsByCase.get(caseId) ?? [];
+        },
         async close() {
             // 断开两类连接：
             // 1. keep-alive HTTP（fetch 读 /__server-events 会保持连接）
@@ -150,16 +218,28 @@ export function chooseScript(caseDef, tag) {
  * 页面、探针、case 渲染都在这里；渲染结果直接内联进 HTML，
  * 保持「case 脚本就是页面自己的脚本」这一真实时序。
  */
-function routeHttp(request, response, parsed, cases, root, events) {
+function routeHttp(request, response, parsed, resolveCase, root, eventsByCase, cases) {
     const pathname = parsed.pathname;
 
     if (pathname === "/health") {
+        // mega 空间的大小不在 health 里算（首次枚举组合有几十毫秒开销，
+        // 而 health 是验证器的就绪探针，必须足够轻）
         sendJson(response, 200, {ok: true, cases: Object.keys(cases).length});
         return;
     }
 
     if (pathname === "/__server-events") {
-        sendJson(response, 200, {events});
+        // ?case=<id>：只返回该 case 的事件（大档位必须用这个）
+        const caseId = parsed.searchParams.get("case");
+        if (caseId !== null) {
+            sendJson(response, 200, {events: eventsByCase.get(caseId) ?? []});
+            return;
+        }
+        const all = [];
+        for (const bucket of eventsByCase.values()) {
+            all.push(...bucket);
+        }
+        sendJson(response, 200, {events: all});
         return;
     }
 
@@ -181,9 +261,33 @@ function routeHttp(request, response, parsed, cases, root, events) {
         return;
     }
 
+    // /warmup：验证器的「首次页面导航」预热页
+    //
+    // 为什么单独一个路由，而不是复用某个 case：
+    // 服务端事件按 case id 分桶。预热页面如果复用真实 case 的 id，
+    // 它建立的连接会把事件写进那个 case 的桶里，断言就会看到
+    // 「hook send=1，服务端实收=9」这种假失败。
+    // 预热页因此使用独立 id（实际不建立任何 WebSocket），只热身
+    // 「导航 + document-start 注入 hook」这条路径。
+    if (pathname === "/warmup") {
+        response.writeHead(200, {
+            "Content-Type": "text/html; charset=utf-8",
+            "Cache-Control": "no-store",
+        });
+        response.end("<!doctype html><meta charset=\"utf-8\"><title>warmup</title><h1>warmup</h1>");
+        return;
+    }
+
     if (pathname.startsWith("/harness/")) {
         const name = pathname.slice("/harness/".length);
         const file = path.join(root, "harness", name);
+        // 日志里的 404 大多是浏览器自己请求的 favicon 之类；只有 harness
+        // 文件真的缺失才需要报错（那会让整个页面跑不起来）
+        if (name.includes("/") || name.includes("..")) {
+            response.writeHead(404, {"Content-Type": "text/plain; charset=utf-8"});
+            response.end("非法路径");
+            return;
+        }
         if (!fs.existsSync(file)) {
             response.writeHead(404);
             response.end();
@@ -205,10 +309,17 @@ function routeHttp(request, response, parsed, cases, root, events) {
     }
 
     // /case/<id>：渲染该 case 的页面
+    //
+    // mega 档的 id 就是空间索引：`/case/mega-0000000000000001`
     if (pathname.startsWith("/case/")) {
         const caseId = decodeURIComponent(pathname.slice("/case/".length));
-        const caseDef = cases[caseId];
-        const page = renderCasePage(caseId, caseDef);
+        const caseDef = resolveCase(caseId);
+        if (!caseDef) {
+            response.writeHead(404, {"Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store"});
+            response.end("找不到 case：" + caseId);
+            return;
+        }
+        const page = renderCasePage(caseDef.id ?? caseId, caseDef);
         response.writeHead(200, {
             "Content-Type": "text/html; charset=utf-8",
             // 靶场页面频繁导航，必须彻底禁用缓存，否则验证器会拿到旧页面
@@ -282,14 +393,13 @@ window.__GOAT_CASE = ${serializeForScript(caseDef)};
 window.__GOAT_WS_BASE = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws";
 </script>
 <script src="/harness/harness.js"></script>
-<script src="/harness/goat.js"></script>
 </head>
 <body>
 <h1>${title}</h1>
 <p id="summary">${summary}</p>
 <pre id="log"></pre>
-<script src="/harness/runner.js"></script>
 ${caseDef && typeof caseDef.pageCode === "string" ? `<script>\n${caseDef.pageCode}\n</scr` + `ipt>` : ""}
+<script src="/harness/runner.js"></script>
 </body>
 </html>`;
 }

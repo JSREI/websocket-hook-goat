@@ -24,15 +24,16 @@ import { FrameParser } from "./frame.mjs";
  * 动作解释器 —— 把声明式动作翻译成字节
  *
  * 动作类型：
- * - `echo`     把收到的文本/二进制原样回给客户端
- * - `reply`    回一条固定内容（`text` / `binaryBase64`），可指定延迟
- * - `close`    干净关闭：发 close 帧并在确认后断开
- * - `abort`    强断：直接销毁 TCP（浏览器侧报 1006）
- * - `ping`     发一个 ping 帧（页面不会触发 message，但可能触发底层行为）
- * - `fragment` 把一条消息拆成多帧发送（验证分片重组）
- * - `noop`     什么都不做
+ * - `echo`       把收到的文本/二进制原样回给客户端
+ * - `reply`      回一条固定内容（`text` / `binaryBase64`），可指定延迟
+ * - `replyNonce` 回一条带「本轮序号」的文本，用于验证连发不串位
+ * - `close`      干净关闭：发 close 帧并在确认后断开
+ * - `abort`      强断：直接销毁 TCP（浏览器侧报 1006）
+ * - `ping`       发一个 ping 帧（页面不会触发 message，但可能触发底层行为）
+ * - `fragment`   把一条消息拆成多帧发送（验证分片重组）
+ * - `noop`       什么都不做
  *
- * 时间单位都是毫秒；`at` 表示「从连接打开起 T 毫秒后」。
+ * 时间单位都是毫秒；`delay` 表示「从这里起 T 毫秒后」。
  */
 export class Connection {
     /**
@@ -41,10 +42,12 @@ export class Connection {
      * @param {object} options.script 行为剧本
      * @param {(event: object) => void} [options.onEvent] 连接级事件回调（供采集器记录服务端真实行为）
      * @param {string} [options.path]
+     * @param {object} [options.protocol] 覆盖服务端选择的子协议
      */
     constructor(socket, options = {}) {
         this.socket = socket;
         this.script = options.script ?? {};
+        this.protocolOverride = options.protocol;
         this.onEvent = options.onEvent ?? (() => {});
         this.parser = new FrameParser();
         this.open = false;
@@ -71,7 +74,7 @@ export class Connection {
         }
         this.handshaken = true;
 
-        // 剧本可以拒绝握手：返回 403，不升级。
+        // 剧本可以拒绝握手：返回 4xx/5xx，不升级。
         // 浏览器侧只会看到 error + close(1006)，这是「服务端拒连」的真实形态。
         if (this.script.reject) {
             const status = Number(this.script.reject.status ?? 403);
@@ -95,8 +98,9 @@ export class Connection {
             .split(",")
             .map(item => item.trim())
             .filter(Boolean);
-        // 服务端选择子协议：剧本可以指定，默认选第一个
-        const selected = this.script.protocol ?? protocols[0] ?? null;
+        // 服务端选择子协议：剧本可以指定，其次用连接参数覆盖，默认选第一个。
+        // 覆盖参数用于「页面声明 list、服务端选 superchat」这类协商结果与声明不同的场景。
+        const selected = this.script.protocol ?? this.protocolOverride ?? protocols[0] ?? null;
         const lines = [
             "HTTP/1.1 101 Switching Protocols",
             "Upgrade: websocket",
@@ -170,8 +174,30 @@ export class Connection {
         if (script.silent === true) {
             return;
         }
+        if (script.onMessageFirstRun === "close") {
+            // 「只回第一条，回完就关」：用于验证 hook 不会把后续轮次记成已回包
+            this.sendEcho(message);
+            this.close(1000, "goat-first-only");
+            return;
+        }
         const actions = script.onMessage ?? [{type: "echo"}];
         this.runActions(actions, message);
+    }
+
+    /** 回显一条消息（echo 与 echoFragment 共用） */
+    sendEcho(message, action = {}) {
+        if (message.type === "text") {
+            const text = Buffer.from(message.data).toString("utf8");
+            if (action.type === "echoFragment") {
+                this.sendFragmented(Buffer.from(text, "utf8"), OPCODE.TEXT, action.parts ?? 3);
+            } else {
+                this.sendText(text);
+            }
+        } else if (action.type === "echoFragment") {
+            this.sendFragmented(Buffer.from(message.data), OPCODE.BINARY, action.parts ?? 3);
+        } else {
+            this.sendBinary(Buffer.from(message.data));
+        }
     }
 
     /**
@@ -207,18 +233,7 @@ export class Connection {
                 if (!message) {
                     return;
                 }
-                if (message.type === "text") {
-                    const text = Buffer.from(message.data).toString("utf8");
-                    if (action.type === "echoFragment") {
-                        this.sendFragmented(Buffer.from(text, "utf8"), OPCODE.TEXT, action.parts ?? 3);
-                    } else {
-                        this.sendText(text);
-                    }
-                } else if (action.type === "echoFragment") {
-                    this.sendFragmented(Buffer.from(message.data), OPCODE.BINARY, action.parts ?? 3);
-                } else {
-                    this.sendBinary(Buffer.from(message.data));
-                }
+                this.sendEcho(message, action);
                 return;
             }
             case "reply": {
@@ -227,6 +242,14 @@ export class Connection {
                 } else if (typeof action.binaryBase64 === "string") {
                     this.sendBinary(Buffer.from(action.binaryBase64, "base64"));
                 }
+                return;
+            }
+            case "replyNonce": {
+                // 「第几轮请求」由服务端自己数，保证 hook 记录的 messageId ↔ 内容可对账
+                if (!message) {
+                    return;
+                }
+                this.sendText(`nonce-${this.receivedCount}`);
                 return;
             }
             case "fragment": {

@@ -1,27 +1,22 @@
 /**
- * 靶场目录生成器 —— 把「维度」展开成 case 目录
+ * 生成器 —— 把 standard 档（可提交的目录）与 mega 档（不可物化的空间）连起来
  *
- * 核心判断：
- * 手写一万个页面不可维护。但 WebSocket 逆向的场景天然是多维正交的
- * （接收路径 × 发送路径 × 载荷 × binaryType × 服务端行为 × 连接形态 × 协议 × 轮次），
- * 交叉积很容易到万级，而且断言可以由维度机械推导。
+ * 两种档位，两种存在形式：
  *
- * 产出：
- * - `cases/catalog.json`      smoke + standard 档（提交进仓库，可 diff）
- * - `cases/catalog-full.json` full 档（按需生成，十几万条，不进仓库）
- * - `cases/manifest.md`       人可读的维度与覆盖矩阵
+ * 1. **standard**：几百条，物化成 `cases/catalog-standard.json`。
+ *    为什么物化：它要进仓库、被 diff、被别的工具读取；规模也允许。
+ *    它由「每个人一次」的显式组合列表驱动（见 `STANDARD_PLAN`）。
  *
- * 页面不是每个 case 一个 HTML：页面运行时（`harness/runner.js`）读取
- * `window.__GOAT_CASE.spec` 后执行动作。这样 case 之间只差参数，
- * 与真实站点「页面代码自己打开连接」的时序完全一致。
- *
- * 手写硬案例放在 `cases/hard/*.mjs`，表达生成器覆盖不到的语义
- * （once、handleEvent、原型绕过之外的更多特殊写法）。
+ * 2. **mega**：几百亿条，**不物化**。`tools/lib/space.mjs` 定义坐标轴，
+ *    `server/case-space.mjs` 把索引解成 case。目录在这里只产出：
+ *    - 空间规模与维度清单（`cases/manifest.md`）
+ *    - 每个维度的「代表性索引」（`cases/anchors.json`），用于定点回归
+ *    这样仓库体积与空间大小完全解耦。
  *
  * 用法：
- *   node tools/generate.mjs            生成 smoke + standard 目录
- *   node tools/generate.mjs --full     额外生成 full 目录
- *   node tools/generate.mjs --count    只打印规模，不写文件
+ *   node tools/generate.mjs            生成 standard 目录 + manifest + anchors
+ *   node tools/generate.mjs --count    只打印规模
+ *   node tools/generate.mjs --describe 0 20   打印空间里前 20 条 case
  *
  * 属于：tools（靶场工具链）
  */
@@ -29,379 +24,260 @@ import fs from "node:fs";
 import path from "node:path";
 import url from "node:url";
 
+import {
+    BINARY_TYPES,
+    CONNECTION_SHAPES,
+    FRAGMENT_PARTS,
+    MESSAGE_PAYLOADS,
+    PACES,
+    PAYLOADS,
+    PAGE_TRICKS,
+    PROTOCOLS,
+    RECEIVE_PATHS,
+    SEND_PATHS,
+    SERVER_BEHAVIORS,
+    VOLUMES,
+    encode as encodeDimensions,
+    spaceStats,
+} from "./lib/space.mjs";
+import { buildCase, describeRange, megaIdOf } from "../server/case-space.mjs";
+
 const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
 const CASES_DIR = path.join(ROOT, "cases");
 const HARD_DIR = path.join(CASES_DIR, "hard");
-const CATALOG = path.join(CASES_DIR, "catalog.json");
-const FULL_CATALOG = path.join(CASES_DIR, "catalog-full.json");
+const STANDARD_CATALOG = path.join(CASES_DIR, "catalog-standard.json");
+const ANCHORS = path.join(CASES_DIR, "anchors.json");
 const MANIFEST = path.join(CASES_DIR, "manifest.md");
 
-// ─────────────────────────────────────────────────────────────
-// 维度定义
-// ─────────────────────────────────────────────────────────────
+const SEND_KEYS = SEND_PATHS.map(item => item.key);
+const SERVER_KEYS = SERVER_BEHAVIORS.map(item => item.key);
 
-/**
- * 接收路径：页面如何拿到消息
- *
- * 每条取值都要单独验证「录制存在且内容正确」，因为它们走的是
- * hook 里完全不同的代码分支（onmessage 属性 vs addEventListener 包装）。
- */
-export const RECEIVE_PATHS = [
-    {key: "onmessage", title: "onmessage 属性", notes: "最基础的写法，也是 hook 必须转发原生 setter 的场景"},
-    {key: "addEventListener", title: "addEventListener", notes: "包装器路径；页面摘监听器、once 都依赖这条"},
-    {key: "both", title: "两条路径同时使用", notes: "同一次派发只能录一条，这是不变量 6 的直接验收"},
-    {key: "handleEvent", title: "EventListenerObject（handleEvent）", notes: "对象式监听器；invokeListener 必须保留 this 语义"},
-    {key: "once", title: "addEventListener + once", notes: "原生触发一次后回收映射"},
-    {key: "none", title: "页面不注册 handler", notes: "页面不读消息时，观察者仍然必须完成录制"},
-];
-
-/** 发送路径：页面如何发消息 */
-export const SEND_PATHS = [
-    {key: "instance", title: "socket.send", notes: "实例方法 hook 的主路径；改写通过参数数组完成"},
-    {key: "prototype", title: "WebSocket.prototype.send.call", notes: "绕过实例包装；原型兜底必须补录且不重复"},
-    {key: "beforeOpen", title: "CONNECTING 阶段 send", notes: "浏览器抛 InvalidStateError；hook 不能把页面搞挂"},
-    {key: "afterClose", title: "关闭之后 send", notes: "同样抛异常；录制不能凭空多出一条"},
-];
-
-/**
- * 载荷维度
- *
- * 覆盖 `send` / `MessageEvent.data` 的每一种浏览器类型。
- * `blob` 与 `arraybuffer` 的差别直接决定 hook 能否同步拿到内容。
- */
-export const PAYLOADS = [
-    {key: "text", title: "文本", binary: false},
-    {key: "json", title: "JSON 文本", binary: false},
-    {key: "empty", title: "空字符串", binary: false},
-    {key: "utf8cn", title: "中文 / emoji", binary: false},
-    {key: "arraybuffer", title: "ArrayBuffer", binary: true},
-    {key: "uint8array", title: "Uint8Array 视图", binary: true},
-    {key: "blob", title: "Blob", binary: true},
-    {key: "binaryLarge", title: "64KB 二进制", binary: true},
-];
-
-/** binaryType：决定浏览器交给页面的二进制表示 */
-export const BINARY_TYPES = ["blob", "arraybuffer"];
-
-/**
- * 服务端行为
- *
- * 这些行为决定 hook 看到的事件序列，是「录制正确性」的核心变量。
- */
-export const SERVER_BEHAVIORS = [
-    {key: "echo", title: "逐条回显", script: {onMessage: [{type: "echo"}]}},
-    {key: "echoFragment", title: "回显时分 3 片", script: {onMessage: [{type: "echoFragment", parts: 3}]}},
-    {
-        key: "burst",
-        title: "一次请求回 3 条",
-        script: {onMessage: [
-            {type: "reply", text: "burst-1"},
-            {type: "reply", text: "burst-2", delay: 20},
-            {type: "reply", text: "burst-3", delay: 40},
-        ]},
-    },
-    {key: "silent", title: "不回包", script: {silent: true}},
-    {key: "delayed", title: "延迟 120ms 回包", script: {onMessage: [{type: "echo", delay: 120}]}},
-    {key: "closeAfterReply", title: "回包后关闭 4001", script: {onMessage: [{type: "echo"}, {type: "close", code: 4001, reason: "goat-close", delay: 30}]}},
-    {key: "abortAfterReply", title: "回包后强断 TCP", script: {onMessage: [{type: "echo"}, {type: "abort", delay: 30}]}},
-    {key: "rejectHandshake", title: "握手 403 拒绝", script: {reject: {status: 403, reason: "GoatForbidden"}}},
-    {key: "ping", title: "下发 ping", script: {onOpen: [{type: "ping", text: "goat-ping"}], onMessage: [{type: "echo"}]}},
-    {key: "openReply", title: "连上即主动下发", script: {onOpen: [{type: "reply", text: "welcome-goat"}], onMessage: [{type: "echo"}]}},
-];
-
-/** 连接形态 */
-export const CONNECTION_SHAPES = [
-    {key: "single", title: "单连接"},
-    {key: "two", title: "两条连接"},
-    {key: "reconnect", title: "关闭后重连"},
-    {key: "immediate", title: "构造后立即 send"},
-    {key: "sendOnOpen", title: "open 后 send"},
-    {key: "sendOnOpenTwice", title: "open 后连发两条"},
-];
-
-/** 协议协商 */
-export const PROTOCOLS = [
-    {key: "none", protocols: null, selected: null},
-    {key: "single", protocols: "chat", selected: "chat"},
-    {key: "list", protocols: ["chat", "superchat"], selected: "chat"},
-];
-
-/** 轮次 */
-export const VOLUMES = [1, 2];
-
-// ─────────────────────────────────────────────────────────────
-// 组合策略
-// ─────────────────────────────────────────────────────────────
-
-/**
- * 标准档组合 —— 覆盖每个维度，并让高风险维度两两组合
- *
- * 不做全交叉的理由：全交叉是 6×4×8×2×10×6×3×2 ≈ 13.8 万；
- * 这不适合每次 CI 都跑。标准档控制在几百，失败定位也快。
- */
-function buildStandardPlan() {
-    const plan = [];
-
-    // ① 接收路径 × 载荷 × binaryType —— 录制正确性核心
-    for (const receive of RECEIVE_PATHS) {
-        for (const payload of PAYLOADS) {
-            for (const binaryType of BINARY_TYPES) {
-                if (!payload.binary && binaryType === "arraybuffer") {
-                    continue;
-                }
-                plan.push(base({group: "receive", receive, payload, binaryType}));
-            }
-        }
+/** 取一个维度取值（按 key），找不到直接报错：配置写错时不该静默降级 */
+function pick(list, key) {
+    const item = list.find(entry => (typeof entry === "string" ? entry : entry.key) === key);
+    if (!item) {
+        throw new Error(`维度没有取值：${key}`);
     }
-
-    // ② 发送路径 × 载荷
-    for (const send of SEND_PATHS) {
-        for (const payload of PAYLOADS) {
-            if ((send.key === "beforeOpen" || send.key === "afterClose") && payload.key !== "text") {
-                continue;
-            }
-            const spec = base({group: "send", send, payload, binaryType: payload.binary ? "arraybuffer" : "blob"});
-            if (send.key === "afterClose") {
-                // 关闭之后的 send：页面在收到第一条回包后主动关闭，
-                // 再尝试发送。不能复用 reconnect 形态——那会在 open 时立刻关闭，
-                // 回包根本到不了，断言就无法区分「hook 漏抓」与「页面没收到」。
-                // 轮次固定为 1：页面收到首发回包就关闭，此时第二条回包可能
-                // 还在路上（服务端已发出、页面已关闭），那是原生竞态，
-                // 不是 hook 的录制问题。
-                spec.shape = "single";
-                spec.volume = 1;
-            } else if (send.key === "beforeOpen") {
-                spec.shape = "immediate";
-            }
-            // 两条消息：一条正常 send、一条非法 send。
-            // afterClose 分支已把 volume 固定为 1（见上），这里不能再覆盖。
-            if (spec.shape !== "single") {
-                spec.volume = 2;
-            }
-            plan.push(spec);
-        }
-    }
-
-    // ③ 服务端行为 × 载荷
-    for (const server of SERVER_BEHAVIORS) {
-        for (const payload of PAYLOADS) {
-            plan.push(base({group: "server", server, payload, binaryType: payload.binary ? "arraybuffer" : "blob", receive: RECEIVE_PATHS[1]}));
-        }
-    }
-
-    // ④ 连接形态 × 接收路径
-    for (const shape of CONNECTION_SHAPES) {
-        for (const receive of RECEIVE_PATHS) {
-            plan.push(base({group: "shape", shape: shape.key, receive, payload: PAYLOADS[1]}));
-        }
-    }
-
-    // ⑤ 协议 × 连接形态
-    for (const protocol of PROTOCOLS) {
-        for (const shape of [CONNECTION_SHAPES[0], CONNECTION_SHAPES[1]]) {
-            plan.push(base({group: "protocol", protocol, shape: shape.key, payload: PAYLOADS[1]}));
-        }
-    }
-
-    // ⑥ 高风险两两组合：发送路径 × 强断/关闭/拒绝/ping
-    for (const receive of RECEIVE_PATHS) {
-        for (const server of SERVER_BEHAVIORS.filter(item => ["closeAfterReply", "abortAfterReply", "rejectHandshake", "ping"].includes(item.key))) {
-            // edge 组合的「发送路径」保持默认 instance。
-            // 这里不要魔改 spec.send：id 与 spec 必须来自同一份组合，
-            // 否则 catalog 里 id、spec、断言三者会不一致（靶场自测会抓到）。
-            plan.push(base({group: "edge", receive, server, payload: PAYLOADS[0]}));
-        }
-    }
-
-    return plan;
+    return item;
 }
 
-/** 组装一份默认组合 */
 function base(overrides = {}) {
     return {
-        group: "receive",
-        receive: RECEIVE_PATHS[0],
-        send: SEND_PATHS[0],
-        payload: PAYLOADS[0],
+        shape: "single",
+        send: "instance",
+        server: "echo",
+        protocol: "none",
+        receive: "onmessage",
+        payload: "text",
         binaryType: "blob",
-        server: SERVER_BEHAVIORS[0],
-        shape: "sendOnOpen",
-        protocol: PROTOCOLS[0],
         volume: 1,
+        pace: 0,
+        messagePayload: "text",
+        pageTrick: "none",
+        parts: "na",
+        group: "standard",
         ...overrides,
     };
 }
 
 /**
- * full 档 —— 更完整的交叉
+ * standard 档的显式组合
  *
- * 规模在十万级，必须配合分片跑（`verify.mjs --shard i/n`）。
- * 这里只展开「接收路径 × 载荷 × 服务端 × binaryType × 发送路径」，
- * 其余维度仍由标准档覆盖。
+ * 为什么是手挑而不是叉积：standard 要能在一两分钟内跑完，
+ * 它的职责是「每个维度至少一次 + 高风险两两组合」，不是覆盖全部组合。
+ * 全组合由 mega 档承担。
  */
-/**
- * full 档可与「服务端行为」交叉的连接形态
- *
- * 排除 immediate / reconnect 的理由（两条都由 standard 的 shape 维度覆盖）：
- * - `immediate`：CONNECTING 时 send 被浏览器拒绝，服务端根本收不到消息，
- *   任何「收到消息才动作」的服务端行为（echo / close / abort / burst）都不会触发。
- *   把 closeCode 期望写成 4001 是自相矛盾的组合。
- * - `reconnect`：页面 600ms 主动关闭，与服务端「回包后关闭 / 强断」竞态。
- *   回包可能已发出、页面已关闭 —— 这是原生竞态，不该判成 hook 漏抓。
- */
-const FULL_COMPATIBLE_SHAPES = ["single", "two", "sendOnOpen", "sendOnOpenTwice"];
-
-function buildFullPlan() {
+function buildStandardPlan() {
     const plan = [];
+
+    // ① 接收路径 × 载荷/表示：录制正确性核心
     for (const receive of RECEIVE_PATHS) {
         for (const payload of PAYLOADS) {
             for (const binaryType of BINARY_TYPES) {
                 if (!payload.binary && binaryType === "arraybuffer") {
                     continue;
                 }
-                for (const server of SERVER_BEHAVIORS) {
-                    // 连接形态 × 协议 × 轮次：这三条决定「同一份收发逻辑
-                    // 在不同生命周期里的表现」，full 档必须覆盖
-                    for (const shape of FULL_COMPATIBLE_SHAPES.map(key => CONNECTION_SHAPES.find(item => item.key === key))) {
-                        for (const protocol of PROTOCOLS) {
-                            // 握手被拒绝时不会协商子协议：只测 none
-                            if (server.key === "rejectHandshake" && protocol.key !== "none") {
-                                continue;
-                            }
-                            for (const volume of VOLUMES) {
-                                plan.push(base({
-                                    group: "full",
-                                    receive,
-                                    payload,
-                                    server,
-                                    binaryType,
-                                    shape: shape.key,
-                                    protocol,
-                                    volume,
-                                }));
-                            }
-                        }
-                    }
-                }
+                plan.push(base({receive: receive.key, payload: payload.key, binaryType, group: "receive"}));
             }
         }
     }
-    // 发送路径在 full 档单独叠加：接收侧已覆盖全量，发送侧只与文本载荷交叉
+
+    // ② 发送路径 × 载荷：实例 / 原型 / 非法时机 / 异步时机
     for (const send of SEND_PATHS) {
-        for (const server of SERVER_BEHAVIORS) {
-            plan.push(base({
-                group: "full-send",
-                send,
-                server,
-                payload: PAYLOADS[0],
-                shape: send.key === "beforeOpen" ? "immediate" : send.key === "afterClose" ? "reconnect" : "sendOnOpen",
-            }));
+        for (const payload of ["text", "json", "arraybuffer", "blob"]) {
+            const overrides = {send: send.key, payload, binaryType: pick(PAYLOADS, payload).binary ? "arraybuffer" : "blob", group: "send"};
+            if (send.key === "beforeOpen") {
+                // CONNECTING 阶段 send 只在 immediate 形态发生；
+                // 该形态下服务端收不到消息，所以配一个「不回包」的服务端
+                overrides.shape = "immediate";
+                overrides.server = "silent";
+            } else if (send.key === "afterClose") {
+                overrides.volume = 1;
+            } else {
+                overrides.volume = 2;
+                overrides.pace = 5;
+            }
+            plan.push(base(overrides));
         }
     }
+
+    // ③ 服务端行为 × 分片数 × 载荷
+    for (const server of SERVER_BEHAVIORS) {
+        for (const payload of PAYLOADS) {
+            const parts = ["echoFragment", "fragmentBinary"].includes(server.key) ? "3" : "na";
+            plan.push(base({server: server.key, payload: payload.key, binaryType: payload.binary ? "arraybuffer" : "blob", parts, receive: "addEventListener", group: "server"}));
+        }
+    }
+    for (const parts of FRAGMENT_PARTS.slice(1)) {
+        plan.push(base({server: "echoFragment", parts, payload: "text", receive: "addEventListener", group: "fragment"}));
+    }
+
+    // ④ 连接形态 × 接收路径
+    for (const shape of CONNECTION_SHAPES) {
+        for (const receive of RECEIVE_PATHS) {
+            // immediate 是「构造即发」形态：它的 send 只能是 beforeOpen，
+            // 且服务端收不到消息。单独成组，不和普通形态混在一起。
+            if (shape.key === "immediate") {
+                plan.push(base({shape: "immediate", send: "beforeOpen", server: "silent", receive: receive.key, payload: "text", group: "shape"}));
+                continue;
+            }
+            plan.push(base({shape: shape.key, receive: receive.key, payload: "json", group: "shape"}));
+        }
+    }
+
+    // ⑤ 协议 × 连接形态（协商结果必须进快照）
+    for (const protocol of PROTOCOLS) {
+        for (const shape of ["single", "two"]) {
+            plan.push(base({protocol: protocol.key, shape, payload: "json", group: "protocol"}));
+        }
+    }
+
+    // ⑥ 轮次 × 节奏 × 每轮载荷（长连发与慢节奏是竞态高发区）
+    for (const volume of VOLUMES) {
+        for (const pace of PACES) {
+            plan.push(base({volume, pace, messagePayload: "json", receive: "addEventListener", server: "replyNonce", group: "burst"}));
+        }
+    }
+    for (const messagePayload of MESSAGE_PAYLOADS) {
+        plan.push(base({volume: 3, pace: 5, messagePayload, receive: "addEventListener", group: "burst"}));
+    }
+
+    // ⑦ 页面扰动 × 服务端行为（扰动必须发生在「能收到消息」的场景里）
+    for (const trick of PAGE_TRICKS) {
+        if (trick.key === "none") {
+            continue;
+        }
+        const server = ["bufferRead", "binaryTypeFlip"].includes(trick.key) ? "replyBinary" : "echo";
+        plan.push(base({pageTrick: trick.key, server, payload: server === "replyBinary" ? "blob" : "text", binaryType: server === "replyBinary" ? "arraybuffer" : "blob", receive: "addEventListener", group: "trick"}));
+    }
+
+    // ⑧ 高风险两两组合：接收路径 × 拆连类服务端行为
+    for (const receive of RECEIVE_PATHS) {
+        for (const server of ["closeAfterReply", "abortAfterReply", "echoCloseImmediate", "echoAbortImmediate", "rejectHandshake"]) {
+            plan.push(base({receive: receive.key, server, payload: "text", group: "edge"}));
+        }
+    }
+
+    // ⑨ 异常在 handler 里：页面自身出错时 hook 仍要录到
+    for (const trick of ["throwInHandler", "jsonParseInHandler", "listenerRemove", "listenerReplace"]) {
+        for (const server of ["echo", "burst"]) {
+            plan.push(base({pageTrick: trick, server, payload: "json", receive: "addEventListener", group: "edge"}));
+        }
+    }
+
     return plan;
 }
 
-/** smoke 档 —— 一分钟内定位「hook 是否整体可用」 */
-function buildSmokePlan() {
-    return [
-        base({group: "smoke"}),
-        base({group: "smoke", receive: RECEIVE_PATHS[1], payload: PAYLOADS[1]}),
-        base({group: "smoke", receive: RECEIVE_PATHS[2], send: SEND_PATHS[1]}),
-        base({group: "smoke", receive: RECEIVE_PATHS[1], payload: PAYLOADS[4], binaryType: "arraybuffer"}),
-        base({group: "smoke", payload: PAYLOADS[6]}),
-        base({group: "smoke", receive: RECEIVE_PATHS[1], server: SERVER_BEHAVIORS[1]}),
-        base({group: "smoke", receive: RECEIVE_PATHS[1], server: SERVER_BEHAVIORS[6]}),
-        base({group: "smoke", server: SERVER_BEHAVIORS[5]}),
-        base({group: "smoke", receive: RECEIVE_PATHS[5], payload: PAYLOADS[1]}),
-        base({group: "smoke", shape: "single"}),
-        base({group: "smoke", receive: RECEIVE_PATHS[4], server: SERVER_BEHAVIORS[0]}),
-        base({group: "smoke", receive: RECEIVE_PATHS[3]}),
-    ];
-}
-
-// ─────────────────────────────────────────────────────────────
-// case 生成
-// ─────────────────────────────────────────────────────────────
-
-/** 稳定 id：维度键拼接 */
+/** 稳定 id：维度键拼接（standard 档） */
 export function caseIdOf(spec) {
     return [
         spec.group,
-        spec.receive.key,
-        spec.send.key,
-        spec.payload.key,
+        spec.receive,
+        spec.send,
+        spec.payload,
         spec.binaryType,
-        spec.server.key,
+        spec.server,
         spec.shape,
-        spec.protocol.key,
+        spec.protocol,
         "v" + spec.volume,
+        "p" + spec.pace,
+        "m" + spec.messagePayload,
+        "t" + spec.pageTrick,
+        "f" + spec.parts,
     ].join("-")
         .replace(/[^a-z0-9-]/gi, "-")
         .toLowerCase();
 }
 
 /** 由维度机械推导的期望 */
-function expectOf(spec) {
-    const pageWillOpen = spec.server.key !== "rejectHandshake";
+function expectOf(dimensions) {
+    const rejected = Boolean(pick(SERVER_BEHAVIORS, dimensions.server).script.reject);
+    const protocol = rejected ? null : pick(PROTOCOLS, dimensions.protocol).selected;
     return {
-        connection: {
-            protocol: spec.protocol.selected,
-        },
-        page: {
-            open: pageWillOpen,
-            closeCode: spec.server.key === "closeAfterReply" ? 4001
-                : spec.server.key === "abortAfterReply" ? 1006
-                : null,
-        },
-        dimensions: {
-            receive: spec.receive.key,
-            send: spec.send.key,
-            payload: spec.payload.key,
-            binaryType: spec.binaryType,
-            server: spec.server.key,
-            shape: spec.shape,
-            protocol: spec.protocol.key,
-            volume: spec.volume,
-        },
+        connection: {protocol},
+        page: {open: !rejected},
+        dimensions: {...dimensions},
     };
 }
 
-/** 组合 → case 描述（纯数据） */
-function toCase(spec) {
-    const id = caseIdOf(spec);
+/** 组合 → 一条 standard case（纯数据） */
+function toCase(dimensions) {
+    const id = caseIdOf(dimensions);
+    const server = pick(SERVER_BEHAVIORS, dimensions.server);
+    const shape = pick(CONNECTION_SHAPES, dimensions.shape);
+    const payload = pick(PAYLOADS, dimensions.payload);
+    const script = structuredClone(server.script);
+    if (dimensions.parts !== "na") {
+        for (const action of script.onMessage ?? []) {
+            if (action.type === "echoFragment") {
+                action.parts = Number(dimensions.parts);
+            }
+        }
+        for (const action of script.onOpen ?? []) {
+            if (action.type === "fragment") {
+                action.parts = Number(dimensions.parts);
+            }
+        }
+    }
+    const spec = {
+        receive: dimensions.receive,
+        send: dimensions.send,
+        payload: dimensions.payload,
+        binaryType: dimensions.binaryType,
+        server: dimensions.server,
+        shape: dimensions.shape,
+        protocol: dimensions.protocol,
+        volume: dimensions.volume,
+        pace: dimensions.pace,
+        messagePayload: dimensions.messagePayload,
+        pageTrick: dimensions.pageTrick,
+        parts: dimensions.parts,
+    };
     return {
         id,
-        title: `${spec.receive.title} × ${spec.send.title} × ${spec.payload.title} × ${spec.server.title}`,
-        summary: `${spec.shape}；binaryType=${spec.binaryType}；协议=${spec.protocol.key}；轮次=${spec.volume}`,
-        group: spec.group,
+        title: `${shape.title} × ${server.title} × ${payload.title}`,
+        summary: `receive=${dimensions.receive}；send=${dimensions.send}；binaryType=${dimensions.binaryType}；轮次=${dimensions.volume}`,
+        group: dimensions.group,
         generated: true,
         tier: "standard",
-        waitMs: 2500,
-        settleMs: 350,
-        spec: {
-            receive: spec.receive.key,
-            send: spec.send.key,
-            payload: spec.payload.key,
-            binaryType: spec.binaryType,
-            // 服务端行为必须进 spec：`--changed` 与覆盖矩阵都按它索引
-            server: spec.server.key,
-            shape: spec.shape,
-            protocol: spec.protocol.key,
-            volume: spec.volume,
-        },
-        script: spec.server.script,
-        expect: expectOf(spec),
+        // 覆盖页面兜底（volume × pace + 3000）+ 回包观察窗口
+        waitMs: 3600 + Number(dimensions.volume) * Number(dimensions.pace)
+            + (dimensions.server === "delayed" ? 1200 : 400),
+        settleMs: 400,
+        spec,
+        script,
+        expect: expectOf(dimensions),
+        srcDimensions: dimensions,
     };
 }
 
 /**
  * 读硬案例
  *
- * 硬案例是 `.mjs`，默认导出一个 case 描述：
- * - 必须有 `id`
- * - `spec` 与生成案例同构；`hardExpect` 可以追加额外断言
- * - 可选 `pageCode`：在 runner 之后执行的自定义页面代码
+ * 硬案例是 `.mjs`，默认导出一个 case 描述：必须有 `id`、`spec`，
+ * 可选 `pageCode` 与 `check()`（断言函数只能从源文件重新挂载，
+ * 因为目录 JSON 会把函数丢掉）。
  */
 async function loadHardCases() {
     if (!fs.existsSync(HARD_DIR)) {
@@ -417,6 +293,9 @@ async function loadHardCases() {
         }
         cases.push({
             tier: "standard",
+            // 硬案例不属于生成器的任何维度组；显式给一个组名，
+            // 让报告、能力矩阵与覆盖率都能按组归类，而不是落到 undefined
+            group: def.group ?? "hard",
             waitMs: 3000,
             settleMs: 500,
             ...def,
@@ -427,24 +306,13 @@ async function loadHardCases() {
     return cases;
 }
 
-/** 组合的维度签名：用于 smoke 反查 */
-function signatureOf(spec) {
-    return [spec.receive.key, spec.send.key, spec.payload.key, spec.binaryType, spec.server.key, spec.shape, spec.protocol.key, spec.volume].join("|");
-}
-
-/** case 描述里的 spec → 维度签名 */
-function signatureOfSpec(spec) {
-    return [spec.receive, spec.send, spec.payload, spec.binaryType, spec.server, spec.shape, spec.protocol, spec.volume].join("|");
-}
-
-/** 合并生成案例与硬案例，产出 catalog */
+/** 合并生成案例与硬案例，产出 standard 目录 */
 function buildCatalog(plan, hardCases, tierName) {
     const cases = {};
     const tiers = {smoke: [], standard: []};
-    const hardIds = [];
 
-    for (const spec of plan) {
-        const entry = toCase(spec);
+    for (const dimensions of plan) {
+        const entry = toCase(dimensions);
         if (cases[entry.id]) {
             throw new Error(`case id 冲突：${entry.id}`);
         }
@@ -460,19 +328,52 @@ function buildCatalog(plan, hardCases, tierName) {
         if (hard.smoke) {
             tiers.smoke.push(hard.id);
         }
-        // 硬案例自身也参与 standard 档；full 档同样包含
-        hardIds.push(hard.id);
     }
-    // smoke 档按「维度签名」反查标准档里已存在的 case：
-    // 冒烟组合本身不单独生成，避免同一组合出现两个 id
-    for (const spec of buildSmokePlan()) {
-        const signature = signatureOf(spec);
-        const matched = Object.values(cases).find(entry => entry.generated && signatureOfSpec(entry.spec) === signature);
-        if (matched) {
-            tiers.smoke.push(matched.id);
+
+    // smoke 档：从 standard 里挑「每类难点各一条」，保证一分钟内回答「hook 是否可用」
+    const want = [
+        {group: "receive", receive: "onmessage"},
+        {group: "receive", receive: "addEventListener", payload: "json"},
+        {group: "receive", payload: "arraybuffer"},
+        {group: "receive", payload: "blob"},
+        {group: "receive", receive: "none"},
+        {group: "receive", receive: "once"},
+        {group: "receive", receive: "handleEvent"},
+        {group: "server", server: "echoFragment"},
+        {group: "server", server: "abortAfterReply"},
+        {group: "server", server: "closeAfterReply"},
+        {group: "server", server: "rejectHandshake"},
+        {group: "send", send: "prototype"},
+        {group: "send", send: "beforeOpen"},
+        {group: "shape", shape: "two"},
+        {group: "burst", volume: 25},
+        {group: "trick", pageTrick: "throwInHandler"},
+    ];
+    for (const criteria of want) {
+        const match = Object.values(cases).find(entry => {
+            if (!entry.generated) {
+                return false;
+            }
+            return Object.entries(criteria).every(([key, value]) => entry.srcDimensions?.[key] === value
+                || entry.spec?.[key] === value
+                || entry.group === value);
+        });
+        if (match) {
+            tiers.smoke.push(match.id);
         }
     }
     tiers.smoke = [...new Set(tiers.smoke)];
+    // 冒烟档太小会让「整体是否可用」的结论不稳：不足 10 条时补足
+    if (tiers.smoke.length < 10) {
+        for (const id of tiers.standard) {
+            if (tiers.smoke.length >= 10) {
+                break;
+            }
+            if (!tiers.smoke.includes(id) && cases[id].generated) {
+                tiers.smoke.push(id);
+            }
+        }
+    }
 
     return {
         version: 1,
@@ -489,64 +390,183 @@ function buildCatalog(plan, hardCases, tierName) {
     };
 }
 
+/**
+ * 代表性索引（anchors）
+ *
+ * 为什么需要：mega 档不能全跑，但「每个维度的每个取值都至少被我亲手跑过」
+ * 是可信的最低门槛。anchors 是满足这条门槛的一组索引 —— 它们不是采样，
+ * 而是**用一个确定规则选出的、覆盖全部维度和已知难点**的固定集合。
+ */
+function buildAnchors() {
+    const stats = spaceStats();
+    const anchors = [];
+
+    /**
+     * 同一个索引只能出现一次
+     *
+     * 否则验证器会把「同一个 case」并发跑多次：服务端事件按 case id 分桶，
+     * 两次运行的收发会混在一起，断言看到「send=1 但服务端实收=2」这种假失败。
+     */
+    const seen = new Set();
+
+    function add(label, dimensions) {
+        // 用 encode 反查索引：找不到就说明维度组合不合法，必须显式暴露
+        const index = encodeDimensions(dimensions);
+        if (index === null) {
+            throw new Error(`锚点不合法：${label} ${JSON.stringify(dimensions)}`);
+        }
+        if (seen.has(index)) {
+            return;
+        }
+        seen.add(index);
+        const caseDef = buildCase(index);
+        anchors.push({
+            label,
+            id: megaIdOf(index),
+            index,
+            dimensions: caseDef.spec,
+            title: caseDef.title,
+        });
+    }
+
+    // 每个接收路径 × 每种文本/二进制表示
+    for (const receive of RECEIVE_PATHS) {
+        for (const payload of PAYLOADS) {
+            if (payload.binary) {
+                add(`receive:${receive.key}:${payload.key}`, base({
+                    receive: receive.key, payload: payload.key, binaryType: "arraybuffer",
+                }));
+            } else {
+                add(`receive:${receive.key}:${payload.key}`, base({receive: receive.key, payload: payload.key}));
+            }
+        }
+    }
+    // 每个发送路径（选一个能产生流量的服务端）
+    for (const send of SEND_PATHS) {
+        add(`send:${send.key}`, base({
+            send: send.key,
+            // afterClose 只在 single 形态下成立（页面收到回包后自己关闭再发）；
+            // pageClose 形态本身就要求「收到回包就关」，会抢在 afterClose 之前
+            shape: send.key === "beforeOpen" ? "immediate" : "sendOnOpen",
+            server: send.key === "beforeOpen" ? "rejectHandshake" : "echo",
+        }));
+    }
+    // 每个服务端行为 × 每种分片数
+    for (const server of SERVER_BEHAVIORS) {
+        add(`server:${server.key}`, base({server: server.key, parts: server.key === "echoFragment" || server.key === "fragmentBinary" ? "3" : "na", receive: "addEventListener"}));
+    }
+    for (const parts of FRAGMENT_PARTS.slice(1)) {
+        add(`fragment:${parts}`, base({server: "echoFragment", parts, receive: "addEventListener"}));
+    }
+    // 每个连接形态 × 每个页面扰动
+    for (const shape of CONNECTION_SHAPES) {
+        // immediate 的唯一合法发送时机是 beforeOpen（CONNECTING 阶段的 send）
+        add(`shape:${shape.key}`, shape.key === "immediate"
+            ? base({shape: "immediate", send: "beforeOpen", server: "rejectHandshake", volume: 1})
+            : base({shape: shape.key, volume: 2, pace: 5}));
+    }
+    for (const trick of PAGE_TRICKS) {
+        const server = ["bufferRead", "binaryTypeFlip"].includes(trick.key) ? "replyBinary" : "echo";
+        add(`trick:${trick.key}`, base({
+            pageTrick: trick.key, server, receive: "addEventListener",
+            payload: server === "replyBinary" ? "blob" : "text",
+            binaryType: server === "replyBinary" ? "arraybuffer" : "blob",
+        }));
+    }
+    // 每个协议、每个轮次、每个节奏
+    for (const protocol of PROTOCOLS) {
+        add(`protocol:${protocol.key}`, base({protocol: protocol.key}));
+    }
+    for (const volume of VOLUMES) {
+        add(`volume:${volume}`, base({volume, server: "replyNonce", receive: "addEventListener", pace: 5, messagePayload: "json"}));
+    }
+    for (const pace of PACES) {
+        add(`pace:${pace}`, base({volume: 4, pace, server: "replyNonce", receive: "addEventListener", messagePayload: "json"}));
+    }
+    for (const messagePayload of MESSAGE_PAYLOADS) {
+        add(`messagePayload:${messagePayload}`, base({volume: 3, pace: 5, messagePayload, receive: "addEventListener"}));
+    }
+
+    return {
+        version: 1,
+        generatedAt: new Date().toISOString(),
+        space: stats.space,
+        spaceText: stats.spaceText,
+        count: anchors.length,
+        anchors,
+    };
+}
+
 // ─────────────────────────────────────────────────────────────
 // 主流程
 // ─────────────────────────────────────────────────────────────
 
 async function main() {
     const countOnly = process.argv.includes("--count");
-    const withFull = process.argv.includes("--full");
+    const describeIndex = process.argv.includes("--describe");
+
+    if (describeIndex) {
+        const at = process.argv.indexOf("--describe");
+        const start = Number(process.argv[at + 1] ?? 0);
+        const count = Number(process.argv[at + 2] ?? 10);
+        console.log(describeRange(start, count));
+        return;
+    }
 
     const hardCases = await loadHardCases();
-    const standardPlan = buildStandardPlan();
-    const fullPlan = buildFullPlan();
-
-    const standardCatalog = buildCatalog(standardPlan, hardCases, "standard");
-    const fullCatalog = buildCatalog(fullPlan, hardCases, "full");
+    const standardCatalog = buildCatalog(buildStandardPlan(), hardCases, "standard");
+    const stats = spaceStats();
+    const anchors = buildAnchors();
 
     if (countOnly) {
         console.log(JSON.stringify({
             standard: standardCatalog.total,
-            full: fullCatalog.total,
             smoke: standardCatalog.tiers.smoke.length,
             hard: hardCases.length,
+            megaSpace: stats.space,
+            megaSpaceText: stats.spaceText,
+            megaCombos: stats.combos,
+            anchors: anchors.count,
         }, null, 2));
         return;
     }
 
     fs.mkdirSync(CASES_DIR, {recursive: true});
-    fs.writeFileSync(CATALOG, JSON.stringify(standardCatalog, null, 2));
-    fs.writeFileSync(MANIFEST, renderManifest(standardCatalog, fullCatalog));
-
-    if (withFull) {
-        fs.writeFileSync(FULL_CATALOG, JSON.stringify(fullCatalog));
-        console.log(`full 目录：${fullCatalog.total} 条（${path.relative(ROOT, FULL_CATALOG)}）`);
-    }
+    fs.writeFileSync(STANDARD_CATALOG, JSON.stringify(standardCatalog, null, 2));
+    fs.writeFileSync(ANCHORS, JSON.stringify(anchors, null, 2));
+    fs.writeFileSync(MANIFEST, renderManifest(standardCatalog, stats, anchors));
 
     console.log(`standard：${standardCatalog.total} 条（smoke ${standardCatalog.tiers.smoke.length} 条）`);
-    console.log(`full：${fullCatalog.total} 条${withFull ? "" : "（未写出，加 --full 生成）"}`);
-    console.log(`输出：${path.relative(ROOT, CATALOG)} / ${path.relative(ROOT, MANIFEST)}`);
+    console.log(`mega 空间：${stats.spaceText} 条（组合 ${stats.combos} × 自由 ${stats.free}），不物化`);
+    console.log(`锚点：${anchors.count} 条（覆盖全部维度取值）`);
+    console.log(`输出：${path.relative(ROOT, STANDARD_CATALOG)} / ${path.relative(ROOT, ANCHORS)} / ${path.relative(ROOT, MANIFEST)}`);
 }
 
-function renderManifest(standardCatalog, fullCatalog) {
+function renderManifest(standardCatalog, stats, anchors) {
     const lines = [
         "# 靶场清单（自动生成，勿手改）",
         "",
         `- standard：**${standardCatalog.total}**（smoke **${standardCatalog.tiers.smoke.length}**）`,
-        `- full：**${fullCatalog.total}**（按需生成，不进仓库）`,
+        `- mega：**${stats.spaceText}** 条（不物化；case id 即空间索引）`,
+        `- mega 组合坐标：**${stats.combos}**，自由坐标：**${stats.free}**`,
+        `- 锚点：**${anchors.count}** 条（覆盖全部维度取值，用于定点回归）`,
         "",
         "## 维度",
         "",
         "| 维度 | 取值 | 为什么重要 |",
         "| --- | --- | --- |",
-        `| 接收路径 | ${RECEIVE_PATHS.map(item => item.key).join(" / ")} | onmessage 与 addEventListener 走的是不同拦截路径，去重与 once 都依赖它们 |`,
-        `| 发送路径 | ${SEND_PATHS.map(item => item.key).join(" / ")} | 原型调用会绕过实例包装；不合法的时机必须抛异常而不是被 hook 吞掉 |`,
-        `| 载荷 | ${PAYLOADS.map(item => item.key).join(" / ")} | Blob 与 ArrayBuffer 决定 hook 能否同步拿到内容 |`,
-        `| binaryType | ${BINARY_TYPES.join(" / ")} | 浏览器默认 blob；站点改 arraybuffer 时录制形态随之变化 |`,
+        `| 接收路径 | ${RECEIVE_PATHS.map(item => item.key).join(" / ")} | onmessage 与 addEventListener 走不同拦截路径，去重与 once 都依赖它们 |`,
+        `| 发送路径 | ${SEND_PATHS.map(item => item.key).join(" / ")} | 原型调用绕过实例包装；异步时机不能漏；非法时机不能伪造 |`,
+        `| 首轮载荷 | ${PAYLOADS.map(item => item.key).join(" / ")} | Blob / 视图 / 64KB 决定 hook 能否同步或异步拿到内容 |`,
+        `| binaryType | ${BINARY_TYPES.join(" / ")} | 站点改 arraybuffer 时录制形态随之变化 |`,
         `| 服务端行为 | ${SERVER_BEHAVIORS.map(item => item.key).join(" / ")} | 分片、连发、强断、拒绝握手是录制语义的真正难点 |`,
-        `| 连接形态 | ${CONNECTION_SHAPES.map(item => item.key).join(" / ")} | 双连接隔离、重连、构造即发 |`,
-        `| 协议 | ${PROTOCOLS.map(item => item.key).join(" / ")} | 子协议协商结果必须出现在连接快照里 |`,
-        `| 轮次 | ${VOLUMES.join(" / ")} | 连发时不能丢第二条 |`,
+        `| 连接形态 | ${CONNECTION_SHAPES.map(item => item.key).join(" / ")} | 双连接隔离、重连、页面主动关闭、构造即发 |`,
+        `| 协议 | ${PROTOCOLS.map(item => item.key).join(" / ")} | 协商结果必须出现在连接快照里（list 选 superchat） |`,
+        `| 轮次 | ${VOLUMES.join(" / ")} | 几十条连发时不能丢、不能串位 |`,
+        `| 节奏 | ${PACES.join(" / ")} | 0ms 同步连发与 500ms 慢发是两类竞态 |`,
+        `| 每轮载荷 | ${MESSAGE_PAYLOADS.join(" / ")} | 同一连接里混发文本与二进制 |`,
+        `| 页面扰动 | ${PAGE_TRICKS.map(item => item.key).join(" / ")} | 摘监听器、抛异常、原型污染、Symbol 事件名 |`,
+        `| 分片数 | ${FRAGMENT_PARTS.join(" / ")} | 2 片到 64 片，重组必须始终是一条 |`,
         "",
         "## 冒烟档",
         "",

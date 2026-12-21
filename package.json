@@ -1,22 +1,32 @@
 {
   "name": "websocket-hook-goat",
-  "version": "0.1.0",
-  "description": "WebSocket 逆向能力靶场：为 websocket-hook 提供可机器验收的场景矩阵",
+  "version": "0.2.0",
+  "description": "WebSocket 逆向能力靶场：为 websocket-hook 提供可机器验收的场景空间",
   "type": "module",
   "license": "MIT",
   "repository": "https://github.com/JSREI/websocket-hook-goat",
   "scripts": {
     "generate": "node tools/generate.mjs",
     "serve": "node server/main.mjs",
+    "site:data": "node website/scripts/export-data.mjs",
+    "site:dev": "npm --prefix website run dev",
+    "site:build": "node website/scripts/export-data.mjs && npm --prefix website run build",
     "verify": "node tools/verify.mjs",
     "verify:smoke": "node tools/verify.mjs --tier smoke",
     "verify:standard": "node tools/verify.mjs --tier standard",
-    "verify:full": "node tools/verify.mjs --tier full",
+    "verify:anchors": "node tools/verify.mjs --tier anchors",
+    "verify:mega": "node tools/verify.mjs --tier mega --recipe broad",
+    "verify:mega:all": "node tools/verify.mjs --tier mega --recipe all",
+    "verify:mega-full": "node tools/verify.mjs --tier mega-full",
     "verify:changed": "node tools/verify.mjs --changed",
     "test": "node test/unit/run.mjs",
-    "all": "npm run generate && npm test && npm run verify:standard && npm run matrix",
-    "verify:full:gen": "node tools/generate.mjs --full",
-    "matrix": "node tools/matrix.mjs"
+    "space": "node tools/space-report.mjs",
+    "sweep": "node tools/sweep.mjs --count 100000000 --sample 100000",
+    "sweep:full": "node tools/sweep.mjs --full",
+    "shard": "tools/shard-run.sh",
+    "coverage": "node tools/coverage.mjs",
+    "matrix": "node tools/matrix.mjs",
+    "all": "npm run generate && npm test && npm run sweep && npm run verify:standard && npm run verify:anchors && npm run matrix"
   },
   "engines": {
     "node": ">=22"

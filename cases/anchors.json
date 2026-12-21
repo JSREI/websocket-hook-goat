@@ -1,0 +1,3949 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-20T03:24:04.687Z",
+  "space": 21381341850,
+  "spaceText": "21,381,341,850",
+  "count": 197,
+  "anchors": [
+    {
+      "label": "receive:onmessage:text",
+      "id": "mega-0000000000000000",
+      "index": 0,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜onmessage·instance·v1"
+    },
+    {
+      "label": "receive:onmessage:json",
+      "id": "mega-0000000000000006",
+      "index": 6,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "json",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × JSON 文本｜onmessage·instance·v1"
+    },
+    {
+      "label": "receive:onmessage:empty",
+      "id": "mega-0000000000000012",
+      "index": 12,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "empty",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 空字符串｜onmessage·instance·v1"
+    },
+    {
+      "label": "receive:onmessage:utf8cn",
+      "id": "mega-0000000000000018",
+      "index": 18,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "utf8cn",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 中文 / emoji｜onmessage·instance·v1"
+    },
+    {
+      "label": "receive:onmessage:arraybuffer",
+      "id": "mega-0000000000000030",
+      "index": 30,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "arraybuffer",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × ArrayBuffer｜onmessage·instance·v1"
+    },
+    {
+      "label": "receive:onmessage:uint8array",
+      "id": "mega-0000000000000042",
+      "index": 42,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "uint8array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Uint8Array 视图｜onmessage·instance·v1"
+    },
+    {
+      "label": "receive:onmessage:blob",
+      "id": "mega-0000000000000054",
+      "index": 54,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "blob",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Blob｜onmessage·instance·v1"
+    },
+    {
+      "label": "receive:onmessage:binaryLarge",
+      "id": "mega-0000000000000066",
+      "index": 66,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "binaryLarge",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 64KB 二进制｜onmessage·instance·v1"
+    },
+    {
+      "label": "receive:onmessage:float64array",
+      "id": "mega-0000000000000078",
+      "index": 78,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "float64array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Float64Array 视图｜onmessage·instance·v1"
+    },
+    {
+      "label": "receive:onmessage:uint32array",
+      "id": "mega-0000000000000090",
+      "index": 90,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "uint32array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Uint32Array 视图｜onmessage·instance·v1"
+    },
+    {
+      "label": "receive:onmessage:dataview",
+      "id": "mega-0000000000000102",
+      "index": 102,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "dataview",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × DataView 视图｜onmessage·instance·v1"
+    },
+    {
+      "label": "receive:onmessage:int8array",
+      "id": "mega-0000000000000114",
+      "index": 114,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "int8array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Int8Array 视图（含负值）｜onmessage·instance·v1"
+    },
+    {
+      "label": "receive:onmessage:blobEmpty",
+      "id": "mega-0000000000000126",
+      "index": 126,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "blobEmpty",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 空 Blob｜onmessage·instance·v1"
+    },
+    {
+      "label": "receive:onmessage:textLong",
+      "id": "mega-0000000000000132",
+      "index": 132,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "textLong",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 4KB 文本｜onmessage·instance·v1"
+    },
+    {
+      "label": "receive:onmessage:utf8surrogate",
+      "id": "mega-0000000000000138",
+      "index": 138,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "utf8surrogate",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 生僻字 / 代理对｜onmessage·instance·v1"
+    },
+    {
+      "label": "receive:onmessage:jsonUnicode",
+      "id": "mega-0000000000000144",
+      "index": 144,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "jsonUnicode",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 含 unicode 的 JSON｜onmessage·instance·v1"
+    },
+    {
+      "label": "receive:addEventListener:text",
+      "id": "mega-0000000000000001",
+      "index": 1,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "receive:addEventListener:json",
+      "id": "mega-0000000000000007",
+      "index": 7,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "json",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × JSON 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "receive:addEventListener:empty",
+      "id": "mega-0000000000000013",
+      "index": 13,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "empty",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 空字符串｜addEventListener·instance·v1"
+    },
+    {
+      "label": "receive:addEventListener:utf8cn",
+      "id": "mega-0000000000000019",
+      "index": 19,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "utf8cn",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 中文 / emoji｜addEventListener·instance·v1"
+    },
+    {
+      "label": "receive:addEventListener:arraybuffer",
+      "id": "mega-0000000000000031",
+      "index": 31,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "arraybuffer",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × ArrayBuffer｜addEventListener·instance·v1"
+    },
+    {
+      "label": "receive:addEventListener:uint8array",
+      "id": "mega-0000000000000043",
+      "index": 43,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "uint8array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Uint8Array 视图｜addEventListener·instance·v1"
+    },
+    {
+      "label": "receive:addEventListener:blob",
+      "id": "mega-0000000000000055",
+      "index": 55,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "blob",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Blob｜addEventListener·instance·v1"
+    },
+    {
+      "label": "receive:addEventListener:binaryLarge",
+      "id": "mega-0000000000000067",
+      "index": 67,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "binaryLarge",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 64KB 二进制｜addEventListener·instance·v1"
+    },
+    {
+      "label": "receive:addEventListener:float64array",
+      "id": "mega-0000000000000079",
+      "index": 79,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "float64array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Float64Array 视图｜addEventListener·instance·v1"
+    },
+    {
+      "label": "receive:addEventListener:uint32array",
+      "id": "mega-0000000000000091",
+      "index": 91,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "uint32array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Uint32Array 视图｜addEventListener·instance·v1"
+    },
+    {
+      "label": "receive:addEventListener:dataview",
+      "id": "mega-0000000000000103",
+      "index": 103,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "dataview",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × DataView 视图｜addEventListener·instance·v1"
+    },
+    {
+      "label": "receive:addEventListener:int8array",
+      "id": "mega-0000000000000115",
+      "index": 115,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "int8array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Int8Array 视图（含负值）｜addEventListener·instance·v1"
+    },
+    {
+      "label": "receive:addEventListener:blobEmpty",
+      "id": "mega-0000000000000127",
+      "index": 127,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "blobEmpty",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 空 Blob｜addEventListener·instance·v1"
+    },
+    {
+      "label": "receive:addEventListener:textLong",
+      "id": "mega-0000000000000133",
+      "index": 133,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "textLong",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 4KB 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "receive:addEventListener:utf8surrogate",
+      "id": "mega-0000000000000139",
+      "index": 139,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "utf8surrogate",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 生僻字 / 代理对｜addEventListener·instance·v1"
+    },
+    {
+      "label": "receive:addEventListener:jsonUnicode",
+      "id": "mega-0000000000000145",
+      "index": 145,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "jsonUnicode",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 含 unicode 的 JSON｜addEventListener·instance·v1"
+    },
+    {
+      "label": "receive:both:text",
+      "id": "mega-0000000000000002",
+      "index": 2,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "both",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜both·instance·v1"
+    },
+    {
+      "label": "receive:both:json",
+      "id": "mega-0000000000000008",
+      "index": 8,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "both",
+        "payload": "json",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × JSON 文本｜both·instance·v1"
+    },
+    {
+      "label": "receive:both:empty",
+      "id": "mega-0000000000000014",
+      "index": 14,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "both",
+        "payload": "empty",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 空字符串｜both·instance·v1"
+    },
+    {
+      "label": "receive:both:utf8cn",
+      "id": "mega-0000000000000020",
+      "index": 20,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "both",
+        "payload": "utf8cn",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 中文 / emoji｜both·instance·v1"
+    },
+    {
+      "label": "receive:both:arraybuffer",
+      "id": "mega-0000000000000032",
+      "index": 32,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "both",
+        "payload": "arraybuffer",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × ArrayBuffer｜both·instance·v1"
+    },
+    {
+      "label": "receive:both:uint8array",
+      "id": "mega-0000000000000044",
+      "index": 44,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "both",
+        "payload": "uint8array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Uint8Array 视图｜both·instance·v1"
+    },
+    {
+      "label": "receive:both:blob",
+      "id": "mega-0000000000000056",
+      "index": 56,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "both",
+        "payload": "blob",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Blob｜both·instance·v1"
+    },
+    {
+      "label": "receive:both:binaryLarge",
+      "id": "mega-0000000000000068",
+      "index": 68,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "both",
+        "payload": "binaryLarge",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 64KB 二进制｜both·instance·v1"
+    },
+    {
+      "label": "receive:both:float64array",
+      "id": "mega-0000000000000080",
+      "index": 80,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "both",
+        "payload": "float64array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Float64Array 视图｜both·instance·v1"
+    },
+    {
+      "label": "receive:both:uint32array",
+      "id": "mega-0000000000000092",
+      "index": 92,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "both",
+        "payload": "uint32array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Uint32Array 视图｜both·instance·v1"
+    },
+    {
+      "label": "receive:both:dataview",
+      "id": "mega-0000000000000104",
+      "index": 104,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "both",
+        "payload": "dataview",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × DataView 视图｜both·instance·v1"
+    },
+    {
+      "label": "receive:both:int8array",
+      "id": "mega-0000000000000116",
+      "index": 116,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "both",
+        "payload": "int8array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Int8Array 视图（含负值）｜both·instance·v1"
+    },
+    {
+      "label": "receive:both:blobEmpty",
+      "id": "mega-0000000000000128",
+      "index": 128,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "both",
+        "payload": "blobEmpty",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 空 Blob｜both·instance·v1"
+    },
+    {
+      "label": "receive:both:textLong",
+      "id": "mega-0000000000000134",
+      "index": 134,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "both",
+        "payload": "textLong",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 4KB 文本｜both·instance·v1"
+    },
+    {
+      "label": "receive:both:utf8surrogate",
+      "id": "mega-0000000000000140",
+      "index": 140,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "both",
+        "payload": "utf8surrogate",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 生僻字 / 代理对｜both·instance·v1"
+    },
+    {
+      "label": "receive:both:jsonUnicode",
+      "id": "mega-0000000000000146",
+      "index": 146,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "both",
+        "payload": "jsonUnicode",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 含 unicode 的 JSON｜both·instance·v1"
+    },
+    {
+      "label": "receive:handleEvent:text",
+      "id": "mega-0000000000000003",
+      "index": 3,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "handleEvent",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜handleEvent·instance·v1"
+    },
+    {
+      "label": "receive:handleEvent:json",
+      "id": "mega-0000000000000009",
+      "index": 9,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "handleEvent",
+        "payload": "json",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × JSON 文本｜handleEvent·instance·v1"
+    },
+    {
+      "label": "receive:handleEvent:empty",
+      "id": "mega-0000000000000015",
+      "index": 15,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "handleEvent",
+        "payload": "empty",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 空字符串｜handleEvent·instance·v1"
+    },
+    {
+      "label": "receive:handleEvent:utf8cn",
+      "id": "mega-0000000000000021",
+      "index": 21,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "handleEvent",
+        "payload": "utf8cn",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 中文 / emoji｜handleEvent·instance·v1"
+    },
+    {
+      "label": "receive:handleEvent:arraybuffer",
+      "id": "mega-0000000000000033",
+      "index": 33,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "handleEvent",
+        "payload": "arraybuffer",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × ArrayBuffer｜handleEvent·instance·v1"
+    },
+    {
+      "label": "receive:handleEvent:uint8array",
+      "id": "mega-0000000000000045",
+      "index": 45,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "handleEvent",
+        "payload": "uint8array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Uint8Array 视图｜handleEvent·instance·v1"
+    },
+    {
+      "label": "receive:handleEvent:blob",
+      "id": "mega-0000000000000057",
+      "index": 57,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "handleEvent",
+        "payload": "blob",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Blob｜handleEvent·instance·v1"
+    },
+    {
+      "label": "receive:handleEvent:binaryLarge",
+      "id": "mega-0000000000000069",
+      "index": 69,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "handleEvent",
+        "payload": "binaryLarge",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 64KB 二进制｜handleEvent·instance·v1"
+    },
+    {
+      "label": "receive:handleEvent:float64array",
+      "id": "mega-0000000000000081",
+      "index": 81,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "handleEvent",
+        "payload": "float64array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Float64Array 视图｜handleEvent·instance·v1"
+    },
+    {
+      "label": "receive:handleEvent:uint32array",
+      "id": "mega-0000000000000093",
+      "index": 93,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "handleEvent",
+        "payload": "uint32array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Uint32Array 视图｜handleEvent·instance·v1"
+    },
+    {
+      "label": "receive:handleEvent:dataview",
+      "id": "mega-0000000000000105",
+      "index": 105,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "handleEvent",
+        "payload": "dataview",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × DataView 视图｜handleEvent·instance·v1"
+    },
+    {
+      "label": "receive:handleEvent:int8array",
+      "id": "mega-0000000000000117",
+      "index": 117,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "handleEvent",
+        "payload": "int8array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Int8Array 视图（含负值）｜handleEvent·instance·v1"
+    },
+    {
+      "label": "receive:handleEvent:blobEmpty",
+      "id": "mega-0000000000000129",
+      "index": 129,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "handleEvent",
+        "payload": "blobEmpty",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 空 Blob｜handleEvent·instance·v1"
+    },
+    {
+      "label": "receive:handleEvent:textLong",
+      "id": "mega-0000000000000135",
+      "index": 135,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "handleEvent",
+        "payload": "textLong",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 4KB 文本｜handleEvent·instance·v1"
+    },
+    {
+      "label": "receive:handleEvent:utf8surrogate",
+      "id": "mega-0000000000000141",
+      "index": 141,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "handleEvent",
+        "payload": "utf8surrogate",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 生僻字 / 代理对｜handleEvent·instance·v1"
+    },
+    {
+      "label": "receive:handleEvent:jsonUnicode",
+      "id": "mega-0000000000000147",
+      "index": 147,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "handleEvent",
+        "payload": "jsonUnicode",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 含 unicode 的 JSON｜handleEvent·instance·v1"
+    },
+    {
+      "label": "receive:once:text",
+      "id": "mega-0000000000000004",
+      "index": 4,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "once",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜once·instance·v1"
+    },
+    {
+      "label": "receive:once:json",
+      "id": "mega-0000000000000010",
+      "index": 10,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "once",
+        "payload": "json",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × JSON 文本｜once·instance·v1"
+    },
+    {
+      "label": "receive:once:empty",
+      "id": "mega-0000000000000016",
+      "index": 16,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "once",
+        "payload": "empty",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 空字符串｜once·instance·v1"
+    },
+    {
+      "label": "receive:once:utf8cn",
+      "id": "mega-0000000000000022",
+      "index": 22,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "once",
+        "payload": "utf8cn",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 中文 / emoji｜once·instance·v1"
+    },
+    {
+      "label": "receive:once:arraybuffer",
+      "id": "mega-0000000000000034",
+      "index": 34,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "once",
+        "payload": "arraybuffer",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × ArrayBuffer｜once·instance·v1"
+    },
+    {
+      "label": "receive:once:uint8array",
+      "id": "mega-0000000000000046",
+      "index": 46,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "once",
+        "payload": "uint8array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Uint8Array 视图｜once·instance·v1"
+    },
+    {
+      "label": "receive:once:blob",
+      "id": "mega-0000000000000058",
+      "index": 58,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "once",
+        "payload": "blob",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Blob｜once·instance·v1"
+    },
+    {
+      "label": "receive:once:binaryLarge",
+      "id": "mega-0000000000000070",
+      "index": 70,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "once",
+        "payload": "binaryLarge",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 64KB 二进制｜once·instance·v1"
+    },
+    {
+      "label": "receive:once:float64array",
+      "id": "mega-0000000000000082",
+      "index": 82,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "once",
+        "payload": "float64array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Float64Array 视图｜once·instance·v1"
+    },
+    {
+      "label": "receive:once:uint32array",
+      "id": "mega-0000000000000094",
+      "index": 94,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "once",
+        "payload": "uint32array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Uint32Array 视图｜once·instance·v1"
+    },
+    {
+      "label": "receive:once:dataview",
+      "id": "mega-0000000000000106",
+      "index": 106,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "once",
+        "payload": "dataview",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × DataView 视图｜once·instance·v1"
+    },
+    {
+      "label": "receive:once:int8array",
+      "id": "mega-0000000000000118",
+      "index": 118,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "once",
+        "payload": "int8array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Int8Array 视图（含负值）｜once·instance·v1"
+    },
+    {
+      "label": "receive:once:blobEmpty",
+      "id": "mega-0000000000000130",
+      "index": 130,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "once",
+        "payload": "blobEmpty",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 空 Blob｜once·instance·v1"
+    },
+    {
+      "label": "receive:once:textLong",
+      "id": "mega-0000000000000136",
+      "index": 136,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "once",
+        "payload": "textLong",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 4KB 文本｜once·instance·v1"
+    },
+    {
+      "label": "receive:once:utf8surrogate",
+      "id": "mega-0000000000000142",
+      "index": 142,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "once",
+        "payload": "utf8surrogate",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 生僻字 / 代理对｜once·instance·v1"
+    },
+    {
+      "label": "receive:once:jsonUnicode",
+      "id": "mega-0000000000000148",
+      "index": 148,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "once",
+        "payload": "jsonUnicode",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 含 unicode 的 JSON｜once·instance·v1"
+    },
+    {
+      "label": "receive:none:text",
+      "id": "mega-0000000000000005",
+      "index": 5,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "none",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜none·instance·v1"
+    },
+    {
+      "label": "receive:none:json",
+      "id": "mega-0000000000000011",
+      "index": 11,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "none",
+        "payload": "json",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × JSON 文本｜none·instance·v1"
+    },
+    {
+      "label": "receive:none:empty",
+      "id": "mega-0000000000000017",
+      "index": 17,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "none",
+        "payload": "empty",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 空字符串｜none·instance·v1"
+    },
+    {
+      "label": "receive:none:utf8cn",
+      "id": "mega-0000000000000023",
+      "index": 23,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "none",
+        "payload": "utf8cn",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 中文 / emoji｜none·instance·v1"
+    },
+    {
+      "label": "receive:none:arraybuffer",
+      "id": "mega-0000000000000035",
+      "index": 35,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "none",
+        "payload": "arraybuffer",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × ArrayBuffer｜none·instance·v1"
+    },
+    {
+      "label": "receive:none:uint8array",
+      "id": "mega-0000000000000047",
+      "index": 47,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "none",
+        "payload": "uint8array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Uint8Array 视图｜none·instance·v1"
+    },
+    {
+      "label": "receive:none:blob",
+      "id": "mega-0000000000000059",
+      "index": 59,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "none",
+        "payload": "blob",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Blob｜none·instance·v1"
+    },
+    {
+      "label": "receive:none:binaryLarge",
+      "id": "mega-0000000000000071",
+      "index": 71,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "none",
+        "payload": "binaryLarge",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 64KB 二进制｜none·instance·v1"
+    },
+    {
+      "label": "receive:none:float64array",
+      "id": "mega-0000000000000083",
+      "index": 83,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "none",
+        "payload": "float64array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Float64Array 视图｜none·instance·v1"
+    },
+    {
+      "label": "receive:none:uint32array",
+      "id": "mega-0000000000000095",
+      "index": 95,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "none",
+        "payload": "uint32array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Uint32Array 视图｜none·instance·v1"
+    },
+    {
+      "label": "receive:none:dataview",
+      "id": "mega-0000000000000107",
+      "index": 107,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "none",
+        "payload": "dataview",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × DataView 视图｜none·instance·v1"
+    },
+    {
+      "label": "receive:none:int8array",
+      "id": "mega-0000000000000119",
+      "index": 119,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "none",
+        "payload": "int8array",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × Int8Array 视图（含负值）｜none·instance·v1"
+    },
+    {
+      "label": "receive:none:blobEmpty",
+      "id": "mega-0000000000000131",
+      "index": 131,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "none",
+        "payload": "blobEmpty",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 空 Blob｜none·instance·v1"
+    },
+    {
+      "label": "receive:none:textLong",
+      "id": "mega-0000000000000137",
+      "index": 137,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "none",
+        "payload": "textLong",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 4KB 文本｜none·instance·v1"
+    },
+    {
+      "label": "receive:none:utf8surrogate",
+      "id": "mega-0000000000000143",
+      "index": 143,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "none",
+        "payload": "utf8surrogate",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 生僻字 / 代理对｜none·instance·v1"
+    },
+    {
+      "label": "receive:none:jsonUnicode",
+      "id": "mega-0000000000000149",
+      "index": 149,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "none",
+        "payload": "jsonUnicode",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 含 unicode 的 JSON｜none·instance·v1"
+    },
+    {
+      "label": "send:instance",
+      "id": "mega-0000008124430050",
+      "index": 8124430050,
+      "dimensions": {
+        "shape": "sendOnOpen",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "open 后 send × 逐条回显 × 文本｜onmessage·instance·v1"
+    },
+    {
+      "label": "send:prototype",
+      "id": "mega-0000008527765950",
+      "index": 8527765950,
+      "dimensions": {
+        "shape": "sendOnOpen",
+        "send": "prototype",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "open 后 send × 逐条回显 × 文本｜onmessage·prototype·v1"
+    },
+    {
+      "label": "send:beforeOpen",
+      "id": "mega-0000008073850950",
+      "index": 8073850950,
+      "dimensions": {
+        "shape": "immediate",
+        "send": "beforeOpen",
+        "server": "rejectHandshake",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "构造后立即 send × 握手 403 拒绝 × 文本｜onmessage·beforeOpen·v1"
+    },
+    {
+      "label": "send:afterClose",
+      "id": "mega-0000008931101850",
+      "index": 8931101850,
+      "dimensions": {
+        "shape": "sendOnOpen",
+        "send": "afterClose",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "open 后 send × 逐条回显 × 文本｜onmessage·afterClose·v1"
+    },
+    {
+      "label": "send:setTimeout",
+      "id": "mega-0000009283858650",
+      "index": 9283858650,
+      "dimensions": {
+        "shape": "sendOnOpen",
+        "send": "setTimeout",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "open 后 send × 逐条回显 × 文本｜onmessage·setTimeout·v1"
+    },
+    {
+      "label": "send:microtask",
+      "id": "mega-0000009687194550",
+      "index": 9687194550,
+      "dimensions": {
+        "shape": "sendOnOpen",
+        "send": "microtask",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "open 后 send × 逐条回显 × 文本｜onmessage·microtask·v1"
+    },
+    {
+      "label": "send:queueMicrotask",
+      "id": "mega-0000010090530450",
+      "index": 10090530450,
+      "dimensions": {
+        "shape": "sendOnOpen",
+        "send": "queueMicrotask",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "open 后 send × 逐条回显 × 文本｜onmessage·queueMicrotask·v1"
+    },
+    {
+      "label": "send:requestAnimationFrame",
+      "id": "mega-0000010493866350",
+      "index": 10493866350,
+      "dimensions": {
+        "shape": "sendOnOpen",
+        "send": "requestAnimationFrame",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "open 后 send × 逐条回显 × 文本｜onmessage·requestAnimationFrame·v1"
+    },
+    {
+      "label": "server:echoFragment",
+      "id": "mega-0000000009294451",
+      "index": 9294451,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echoFragment",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "3",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回显时分片 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:burst",
+      "id": "mega-0000000118017901",
+      "index": 118017901,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "burst",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 一次请求回 3 条 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:silent",
+      "id": "mega-0000000127096201",
+      "index": 127096201,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "silent",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 不回包 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:delayed",
+      "id": "mega-0000000135526051",
+      "index": 135526051,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "delayed",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 延迟 120ms 回包 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:closeAfterReply",
+      "id": "mega-0000000144604351",
+      "index": 144604351,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "closeAfterReply",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回包后关闭 4001 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:abortAfterReply",
+      "id": "mega-0000000153682651",
+      "index": 153682651,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "abortAfterReply",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回包后强断 TCP × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:rejectHandshake",
+      "id": "mega-0000000162760951",
+      "index": 162760951,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "rejectHandshake",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 握手 403 拒绝 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:ping",
+      "id": "mega-0000000165570901",
+      "index": 165570901,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "ping",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 下发 ping × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:openReply",
+      "id": "mega-0000000174649201",
+      "index": 174649201,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "openReply",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 连上即主动下发 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:fragmentBinary",
+      "id": "mega-0000000183943651",
+      "index": 183943651,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "fragmentBinary",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "3",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 二进制分片下发 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:pingThenClose",
+      "id": "mega-0000000308229901",
+      "index": 308229901,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "pingThenClose",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × ping 后发 close(1000) × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:abortOnOpen",
+      "id": "mega-0000000316659751",
+      "index": 316659751,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "abortOnOpen",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 连上即强断 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:closeOnOpen",
+      "id": "mega-0000000325089601",
+      "index": 325089601,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "closeOnOpen",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 连上即 close(1000) × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:replyBinary",
+      "id": "mega-0000000333519451",
+      "index": 333519451,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyBinary",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 服务端主动发二进制 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:echoCloseImmediate",
+      "id": "mega-0000000343894651",
+      "index": 343894651,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echoCloseImmediate",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回显后立刻 close(1001) × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:echoAbortImmediate",
+      "id": "mega-0000000352972951",
+      "index": 352972951,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echoAbortImmediate",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回显后立刻强断 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:silentClose3000",
+      "id": "mega-0000000362051251",
+      "index": 362051251,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "silentClose3000",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 不回包，300ms 后 close(3000) × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:silentAbort300",
+      "id": "mega-0000000370481101",
+      "index": 370481101,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "silentAbort300",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 不回包，300ms 后强断 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:rejectHandshake401",
+      "id": "mega-0000000378910951",
+      "index": 378910951,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "rejectHandshake401",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 握手 401 拒绝 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:rejectHandshake500",
+      "id": "mega-0000000381720901",
+      "index": 381720901,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "rejectHandshake500",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 握手 500 拒绝 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:pingBurst3",
+      "id": "mega-0000000384530851",
+      "index": 384530851,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "pingBurst3",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 连发 3 个 ping × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:doubleReply",
+      "id": "mega-0000000393609151",
+      "index": 393609151,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "doubleReply",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回显两次（两次回包） × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "server:replyNonce",
+      "id": "mega-0000000402687451",
+      "index": 402687451,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "fragment:2",
+      "id": "mega-0000000009078301",
+      "index": 9078301,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echoFragment",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "2",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回显时分片 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "fragment:4",
+      "id": "mega-0000000009510601",
+      "index": 9510601,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echoFragment",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "4",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回显时分片 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "fragment:5",
+      "id": "mega-0000000009726751",
+      "index": 9726751,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echoFragment",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "5",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回显时分片 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "fragment:6",
+      "id": "mega-0000000009942901",
+      "index": 9942901,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echoFragment",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "6",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回显时分片 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "fragment:8",
+      "id": "mega-0000000010159051",
+      "index": 10159051,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echoFragment",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "8",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回显时分片 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "fragment:9",
+      "id": "mega-0000000010375201",
+      "index": 10375201,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echoFragment",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "9",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回显时分片 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "fragment:12",
+      "id": "mega-0000000010591351",
+      "index": 10591351,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echoFragment",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "12",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回显时分片 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "fragment:16",
+      "id": "mega-0000000010807501",
+      "index": 10807501,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echoFragment",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "16",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回显时分片 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "fragment:20",
+      "id": "mega-0000000011023651",
+      "index": 11023651,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echoFragment",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "20",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回显时分片 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "fragment:32",
+      "id": "mega-0000000011239801",
+      "index": 11239801,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echoFragment",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "32",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回显时分片 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "fragment:64",
+      "id": "mega-0000000011455951",
+      "index": 11455951,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echoFragment",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "64",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 回显时分片 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "shape:single",
+      "id": "mega-0000000000003750",
+      "index": 3750,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 2,
+        "pace": 5,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜onmessage·instance·v2"
+    },
+    {
+      "label": "shape:two",
+      "id": "mega-0000002823355050",
+      "index": 2823355050,
+      "dimensions": {
+        "shape": "two",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 2,
+        "pace": 5,
+        "messagePayload": "text"
+      },
+      "title": "两条连接（同剧本） × 逐条回显 × 文本｜onmessage·instance·v2"
+    },
+    {
+      "label": "shape:reconnect",
+      "id": "mega-0000005596127250",
+      "index": 5596127250,
+      "dimensions": {
+        "shape": "reconnect",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 2,
+        "pace": 5,
+        "messagePayload": "text"
+      },
+      "title": "收到回包后关闭并重连 × 逐条回显 × 文本｜onmessage·instance·v2"
+    },
+    {
+      "label": "shape:sendOnOpen",
+      "id": "mega-0000008124433800",
+      "index": 8124433800,
+      "dimensions": {
+        "shape": "sendOnOpen",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 2,
+        "pace": 5,
+        "messagePayload": "text"
+      },
+      "title": "open 后 send × 逐条回显 × 文本｜onmessage·instance·v2"
+    },
+    {
+      "label": "shape:sendOnOpenTwice",
+      "id": "mega-0000010897206000",
+      "index": 10897206000,
+      "dimensions": {
+        "shape": "sendOnOpenTwice",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 2,
+        "pace": 5,
+        "messagePayload": "text"
+      },
+      "title": "open 后连发两条 × 逐条回显 × 文本｜onmessage·instance·v2"
+    },
+    {
+      "label": "shape:sendAfterOpen",
+      "id": "mega-0000013669978200",
+      "index": 13669978200,
+      "dimensions": {
+        "shape": "sendAfterOpen",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 2,
+        "pace": 5,
+        "messagePayload": "text"
+      },
+      "title": "open 之后延迟再发 × 逐条回显 × 文本｜onmessage·instance·v2"
+    },
+    {
+      "label": "shape:twoMixed",
+      "id": "mega-0000016442750400",
+      "index": 16442750400,
+      "dimensions": {
+        "shape": "twoMixed",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 2,
+        "pace": 5,
+        "messagePayload": "text"
+      },
+      "title": "两条连接，第二条剧本不同 × 逐条回显 × 文本｜onmessage·instance·v2"
+    },
+    {
+      "label": "shape:pageClose",
+      "id": "mega-0000018912048000",
+      "index": 18912048000,
+      "dimensions": {
+        "shape": "pageClose",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 2,
+        "pace": 5,
+        "messagePayload": "text"
+      },
+      "title": "页面收到回包后主动关闭 × 逐条回显 × 文本｜onmessage·instance·v2"
+    },
+    {
+      "label": "trick:listenerRemove",
+      "id": "mega-0000000000216151",
+      "index": 216151,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "listenerRemove",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "trick:listenerReplace",
+      "id": "mega-0000000000432301",
+      "index": 432301,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "listenerReplace",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "trick:closeInHandler",
+      "id": "mega-0000000000648451",
+      "index": 648451,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "closeInHandler",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "trick:throwInHandler",
+      "id": "mega-0000000000864601",
+      "index": 864601,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "throwInHandler",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "trick:bufferRead",
+      "id": "mega-0000000334600255",
+      "index": 334600255,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyBinary",
+        "protocol": "none",
+        "pageTrick": "bufferRead",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "blob",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 服务端主动发二进制 × Blob｜addEventListener·instance·v1"
+    },
+    {
+      "label": "trick:binaryTypeFlip",
+      "id": "mega-0000000334816405",
+      "index": 334816405,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyBinary",
+        "protocol": "none",
+        "pageTrick": "binaryTypeFlip",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "blob",
+        "binaryType": "arraybuffer",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 服务端主动发二进制 × Blob｜addEventListener·instance·v1"
+    },
+    {
+      "label": "trick:duplicateHeavy",
+      "id": "mega-0000000001080751",
+      "index": 1080751,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "duplicateHeavy",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "trick:sendInHandler",
+      "id": "mega-0000000001296901",
+      "index": 1296901,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "sendInHandler",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "trick:reopenAfterClose",
+      "id": "mega-0000000001513051",
+      "index": 1513051,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "reopenAfterClose",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "trick:protoPollute",
+      "id": "mega-0000000001729201",
+      "index": 1729201,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "protoPollute",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "trick:symbolKey",
+      "id": "mega-0000000001945351",
+      "index": 1945351,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "symbolKey",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "trick:captureOnce",
+      "id": "mega-0000000002161501",
+      "index": 2161501,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "captureOnce",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "trick:nestedDispatch",
+      "id": "mega-0000000002377651",
+      "index": 2377651,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "nestedDispatch",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "trick:errorHookOff",
+      "id": "mega-0000000002593801",
+      "index": 2593801,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "errorHookOff",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "trick:jsonParseInHandler",
+      "id": "mega-0000000002809951",
+      "index": 2809951,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "jsonParseInHandler",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v1"
+    },
+    {
+      "label": "protocol:single",
+      "id": "mega-0000000003026100",
+      "index": 3026100,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "single",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜onmessage·instance·v1"
+    },
+    {
+      "label": "protocol:list",
+      "id": "mega-0000000006052200",
+      "index": 6052200,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "list",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "onmessage",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 1,
+        "pace": 0,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜onmessage·instance·v1"
+    },
+    {
+      "label": "volume:2",
+      "id": "mega-0000000402691351",
+      "index": 402691351,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 2,
+        "pace": 5,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v2"
+    },
+    {
+      "label": "volume:3",
+      "id": "mega-0000000402705751",
+      "index": 402705751,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 3,
+        "pace": 5,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v3"
+    },
+    {
+      "label": "volume:4",
+      "id": "mega-0000000402720151",
+      "index": 402720151,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 4,
+        "pace": 5,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v4"
+    },
+    {
+      "label": "volume:5",
+      "id": "mega-0000000402734551",
+      "index": 402734551,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 5,
+        "pace": 5,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v5"
+    },
+    {
+      "label": "volume:6",
+      "id": "mega-0000000402748951",
+      "index": 402748951,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 6,
+        "pace": 5,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v6"
+    },
+    {
+      "label": "volume:8",
+      "id": "mega-0000000402763351",
+      "index": 402763351,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 8,
+        "pace": 5,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v8"
+    },
+    {
+      "label": "volume:10",
+      "id": "mega-0000000402777751",
+      "index": 402777751,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 10,
+        "pace": 5,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v10"
+    },
+    {
+      "label": "volume:12",
+      "id": "mega-0000000402792151",
+      "index": 402792151,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 12,
+        "pace": 5,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v12"
+    },
+    {
+      "label": "volume:16",
+      "id": "mega-0000000402806551",
+      "index": 402806551,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 16,
+        "pace": 5,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v16"
+    },
+    {
+      "label": "volume:20",
+      "id": "mega-0000000402820951",
+      "index": 402820951,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 20,
+        "pace": 5,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v20"
+    },
+    {
+      "label": "volume:25",
+      "id": "mega-0000000402835351",
+      "index": 402835351,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 25,
+        "pace": 5,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v25"
+    },
+    {
+      "label": "volume:32",
+      "id": "mega-0000000402849751",
+      "index": 402849751,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 32,
+        "pace": 5,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v32"
+    },
+    {
+      "label": "volume:40",
+      "id": "mega-0000000402864151",
+      "index": 402864151,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 40,
+        "pace": 5,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v40"
+    },
+    {
+      "label": "volume:50",
+      "id": "mega-0000000402878551",
+      "index": 402878551,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 50,
+        "pace": 5,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v50"
+    },
+    {
+      "label": "volume:64",
+      "id": "mega-0000000402892951",
+      "index": 402892951,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 64,
+        "pace": 5,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v64"
+    },
+    {
+      "label": "pace:0",
+      "id": "mega-0000000402716551",
+      "index": 402716551,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 4,
+        "pace": 0,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v4"
+    },
+    {
+      "label": "pace:1",
+      "id": "mega-0000000402718351",
+      "index": 402718351,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 4,
+        "pace": 1,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v4"
+    },
+    {
+      "label": "pace:15",
+      "id": "mega-0000000402721951",
+      "index": 402721951,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 4,
+        "pace": 15,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v4"
+    },
+    {
+      "label": "pace:40",
+      "id": "mega-0000000402723751",
+      "index": 402723751,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 4,
+        "pace": 40,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v4"
+    },
+    {
+      "label": "pace:100",
+      "id": "mega-0000000402725551",
+      "index": 402725551,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 4,
+        "pace": 100,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v4"
+    },
+    {
+      "label": "pace:250",
+      "id": "mega-0000000402727351",
+      "index": 402727351,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 4,
+        "pace": 250,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v4"
+    },
+    {
+      "label": "pace:500",
+      "id": "mega-0000000402729151",
+      "index": 402729151,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "replyNonce",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 4,
+        "pace": 500,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 回包附带请求序号 × 文本｜addEventListener·instance·v4"
+    },
+    {
+      "label": "messagePayload:text",
+      "id": "mega-0000000000018151",
+      "index": 18151,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 3,
+        "pace": 5,
+        "messagePayload": "text"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v3"
+    },
+    {
+      "label": "messagePayload:json",
+      "id": "mega-0000000000018301",
+      "index": 18301,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 3,
+        "pace": 5,
+        "messagePayload": "json"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v3"
+    },
+    {
+      "label": "messagePayload:empty",
+      "id": "mega-0000000000018451",
+      "index": 18451,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 3,
+        "pace": 5,
+        "messagePayload": "empty"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v3"
+    },
+    {
+      "label": "messagePayload:utf8cn",
+      "id": "mega-0000000000018601",
+      "index": 18601,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 3,
+        "pace": 5,
+        "messagePayload": "utf8cn"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v3"
+    },
+    {
+      "label": "messagePayload:arraybuffer",
+      "id": "mega-0000000000018751",
+      "index": 18751,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 3,
+        "pace": 5,
+        "messagePayload": "arraybuffer"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v3"
+    },
+    {
+      "label": "messagePayload:blob",
+      "id": "mega-0000000000018901",
+      "index": 18901,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 3,
+        "pace": 5,
+        "messagePayload": "blob"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v3"
+    },
+    {
+      "label": "messagePayload:uint8array",
+      "id": "mega-0000000000019051",
+      "index": 19051,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 3,
+        "pace": 5,
+        "messagePayload": "uint8array"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v3"
+    },
+    {
+      "label": "messagePayload:binaryLarge",
+      "id": "mega-0000000000019201",
+      "index": 19201,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 3,
+        "pace": 5,
+        "messagePayload": "binaryLarge"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v3"
+    },
+    {
+      "label": "messagePayload:textLong",
+      "id": "mega-0000000000019351",
+      "index": 19351,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 3,
+        "pace": 5,
+        "messagePayload": "textLong"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v3"
+    },
+    {
+      "label": "messagePayload:float64array",
+      "id": "mega-0000000000019501",
+      "index": 19501,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 3,
+        "pace": 5,
+        "messagePayload": "float64array"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v3"
+    },
+    {
+      "label": "messagePayload:jsonUnicode",
+      "id": "mega-0000000000019651",
+      "index": 19651,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 3,
+        "pace": 5,
+        "messagePayload": "jsonUnicode"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v3"
+    },
+    {
+      "label": "messagePayload:blobEmpty",
+      "id": "mega-0000000000019801",
+      "index": 19801,
+      "dimensions": {
+        "shape": "single",
+        "send": "instance",
+        "server": "echo",
+        "protocol": "none",
+        "pageTrick": "none",
+        "parts": "na",
+        "receive": "addEventListener",
+        "payload": "text",
+        "binaryType": "blob",
+        "volume": 3,
+        "pace": 5,
+        "messagePayload": "blobEmpty"
+      },
+      "title": "单连接 × 逐条回显 × 文本｜addEventListener·instance·v3"
+    }
+  ]
+}

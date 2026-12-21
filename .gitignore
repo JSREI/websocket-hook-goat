@@ -4,4 +4,10 @@ reports/*.json
 reports/*.md
 # full 档目录十几万条，按需生成
 cases/catalog-full.json
+# 官网构建产物与依赖（依赖与产物都不进仓库；演示数据由 site:data 生成后提交，
+# 以便 Pages 构建前就能看到一个完整站点）
+website/dist/
+website/node_modules/
+website/.vite/
 *.log
+website/tsconfig.tsbuildinfo

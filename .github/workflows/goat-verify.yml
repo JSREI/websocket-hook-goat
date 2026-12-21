@@ -1,0 +1,89 @@
+# 靶场验收（CI 形态）
+#
+# 为什么这个 workflow 不部署任何东西：
+#   验收的产物是报告（HTML/Markdown/JSON），不是站点。
+#   把它放在 CI 里是为了在 PR 上留下「hook 是否回归」的证据。
+#
+# 需要的浏览器：Chrome 147+ 的 Local Network Access 权限门会让页面到
+# localhost 的导航静默挂起（详见 docs/known-gaps.md 第 7 条）。
+# ubuntu-latest 自带的是 13x 版本，通常可用；若 CI 环境升级到 147+，
+# 本 workflow 会在 smoke 阶段快速失败并给出明确提示，而不是静默超时。
+name: Goat Verify
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 18 * * *" # 每天一次全量 smoke，防止环境漂移
+  pull_request:
+    paths:
+      - "server/**"
+      - "tools/**"
+      - "harness/**"
+      - "cases/**"
+      - "test/**"
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: 靶场自测（无浏览器）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/generate.mjs
+      - run: node test/unit/run.mjs
+
+  structure:
+    name: 结构扫描（1 亿条）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/generate.mjs
+      - name: 逐条校验 1 亿个 case
+        run: node tools/sweep.mjs --count 100000000 --sample 100000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sweep-report
+          path: reports/sweep-report.md
+
+  smoke:
+    name: 运行时冒烟（真实 Chromium）
+    runs-on: ubuntu-latest
+    needs: unit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 准备 hook 产物
+        # 靶场验收的对象是 websocket-hook 的构建产物。
+        # CI 里没有本地 sibling 仓库，因此需要显式拉取：
+        # 由 `GOAT_HOOK_REPO` 指定，默认用官方仓库。
+        run: |
+          set -euo pipefail
+          HOOK_REPO="${GOAT_HOOK_REPO:-https://github.com/JSREI/websocket-hook}"
+          git clone --depth 1 "$HOOK_REPO" ../websocket-hook
+          cd ../websocket-hook
+          npm ci
+          npm run build
+          test -f dist/index.js
+
+      - name: 冒烟
+        run: node tools/verify.mjs --tier smoke --concurrency 2
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verify-report-smoke
+          path: |
+            reports/verify-report-smoke.md
+            reports/verify-report-smoke.json

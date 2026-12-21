@@ -1,0 +1,76 @@
+# 官网与在线演示的构建 / 部署
+#
+# 为什么单独一个 workflow：
+#   - 官网（website/）是纯静态站点，构建产物就是 GitHub Pages 的内容
+#   - 靶场验收（tools/verify.mjs）需要真实 Chromium 与本地服务端，
+#     与静态站点的构建完全无关，放在另一个 workflow 里（goat-verify.yml）
+#
+# 部署形态说明（写在这里，避免读者误解）：
+#   GitHub Pages 只能托管静态文件，不能运行 node 服务端。
+#   因此 Pages 上的「在线演示」是**把服务端剧本搬进页面**的演示形态，
+#   不是真实 TCP 服务端。完整验收仍需在本地按 README 运行。
+name: Deploy Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - "cases/anchors.json"
+      - "server/case-space.mjs"
+      - ".github/workflows/website.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: 生成演示数据
+        # 依赖 cases/anchors.json 与 server/case-space.mjs；两者都在仓库里，
+        # 若目录缺失则先用生成器补齐（幂等）
+        run: |
+          test -f cases/anchors.json || node tools/generate.mjs
+          node website/scripts/export-data.mjs
+
+      - name: 安装依赖
+        working-directory: website
+        run: npm ci
+
+      - name: 类型检查
+        working-directory: website
+        run: npx tsc -b
+
+      - name: 构建
+        working-directory: website
+        run: npx vite build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

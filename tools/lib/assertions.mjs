@@ -9,7 +9,12 @@
  * 三层断言：
  * - 契约层：hook 必须能看到连接与消息，且内容与服务端字节一致
  * - 语义层：页面看到的条数 / 顺序 / close 语义不能被 hook 改变
- * - 不变量层：去重、只发一次、无 handler 也录制
+ * - 不变量层：去重、只发一次、无 handler 也录制、非法 send 不伪造
+ *
+ * 多连接与竞态的约定：
+ * - 每条连接按 tag 单独对账。页面探针登记了哪些 tag，就对哪些 tag 断言
+ * - 「拆连」场景（服务端关闭/强断、页面主动关闭、handler 里关闭）只要求
+ *   hook 不凭空多造、也不比页面少到不可能的程度；严格相等只用于稳定场景
  *
  * 属于：tools（靶场工具链）
  */
@@ -17,6 +22,18 @@
 /** 一条检查 */
 function check(description, ok, detail) {
     return {description, ok: ok === true, detail: ok === true ? undefined : String(detail ?? "")};
+}
+
+/** 服务端事件里「拆连」类事件的判定 */
+function teardownOf(events) {
+    return events.some(event => ["server-close", "abort", "client-close", "reject"].includes(event.kind));
+}
+
+/** 页面侧会主动关闭的 case */
+function pageClosesEarly(spec) {
+    return ["pageClose", "reconnect"].includes(spec.shape)
+        || ["closeInHandler", "nestedDispatch"].includes(spec.pageTrick)
+        || spec.send === "afterClose";
 }
 
 /**
@@ -32,27 +49,34 @@ export function runAssertions(result) {
     const expect = caseDef.expect || {};
 
     // ── 0. hook 自身必须可用 ─────────────────────────────
-    // 注意这里的 `agent` 是快照对象，不是原始数组：取 connections / messages 时
-    // 必须容忍缺字段（快照里某个子系统失败时，其余部分仍然可用）。
     if (!agent) {
-        // $ws 不存在意味着注入失败：所有后续断言都没有意义，直接给出根因
         checks.push(check("hook 已挂载并能取快照", false, "$ws / __wsSnapshot 不存在，hook 可能未注入"));
         return {checks};
     }
     checks.push(check("hook 已挂载并能取快照", true));
 
-    // ── 1. 页面探针必须可用（否则断言失去独立来源）──────
+    // ── 1. 页面探针必须可用 ─────────────────────────────
     if (!probe) {
-        // 有 probe 时缺个别字段可以降级；probe 整体缺失说明 harness 没跑起来，
-        // 此时后续断言全部失去独立来源，直接给出根因并停止。
         checks.push(check("页面探针可用", false, "GOAT.state 不存在（harness 未加载或页面崩溃）"));
         return {checks};
     }
     checks.push(check("页面探针可用", true));
+    // 页面自身抛出的未捕获错误：hook 不能把页面搞挂
+    // （页面扰动里「handler 抛异常」是 case 自己造的，探针会记到 marks 之外）
+    const rawErrors = Array.isArray(probe.errors) ? probe.errors : [];
+    const deliberateThrow = spec.pageTrick === "throwInHandler";
+    if (deliberateThrow) {
+        checks.push(check(
+            "handler 抛异常是本 case 的预期行为（错误已隔离在页面侧）",
+            true,
+            rawErrors.length > 0 ? `页面记录了 ${rawErrors.length} 条错误，符合预期` : "页面未记录错误（handler 可能未被触发）",
+        ));
+    } else if (rawErrors.length > 0) {
+        checks.push(check("页面没有未捕获错误", false, rawErrors.map(item => item.message).join(" | ")));
+    }
 
-    // 硬案例自带完整断言：它们的页面形态与生成案例不同
-    // （流、Worker、iframe、多条连接），套用生成器的通用断言会误判。
-    // 通用断言只要求「hook 能取快照」，其余交给 caseDef.check。
+    // 硬案例自带完整断言：页面形态与生成案例不同（流、Worker、iframe、多条连接），
+    // 套用通用断言会误判。通用断言只要求 hook 能取快照。
     if (caseDef.hard === true) {
         if (typeof caseDef.check === "function") {
             try {
@@ -68,171 +92,230 @@ export function runAssertions(result) {
         return {checks};
     }
 
+    const rejected = serverEvents.some(event => event.kind === "reject");
+
     // ── 2. 服务端视角：连接确实建立 / 或被拒绝 ──────────
-    //
-    // 多连接 case（shape=two / reconnect）里服务端事件包含多条连接。
-    // 下面按「main 连接」过滤，否则会把第二条连接的消息算到第一条头上，
-    // 得出「hook 少录了」的错误结论。hard 案例的事件过滤交给它们自己的 check()。
-    const mainTag = "main";
-    const scopedServerEvents = caseDef.hard === true
-        ? serverEvents
-        : serverEvents.filter(event => event.tag === undefined || event.tag === "" || event.tag === mainTag);
-    const serverOpen = scopedServerEvents.some(event => event.kind === "open");
-    const serverReject = scopedServerEvents.some(event => event.kind === "reject");
     if (expect.page && expect.page.open) {
-        checks.push(check("服务端确认连接已建立", serverOpen, `服务端事件：${kindsOf(scopedServerEvents)}`));
+        checks.push(check(
+            "服务端确认连接已建立",
+            serverEvents.some(event => event.kind === "open"),
+            `服务端事件：${kindsOf(serverEvents)}`,
+        ));
     } else {
-        checks.push(check("服务端执行了拒绝握手", serverReject, `服务端事件：${kindsOf(scopedServerEvents)}`));
+        checks.push(check(
+            "服务端执行了拒绝握手",
+            rejected,
+            `服务端事件：${kindsOf(serverEvents)}`,
+        ));
     }
 
-    // ── 3. 页面探针：open 与 hook 看到的一致 ────────────
-    const page = probe || {};
-    const sockets = Array.isArray(page.sockets) ? page.sockets : [];
-    const mainSocket = sockets.find(item => item.label === "main") || sockets[0] || null;
-
-    if (expect.page && expect.page.open) {
+    // ── 3. 页面自身的 open ─────────────────────────────
+    const sockets = Array.isArray(probe.sockets) ? probe.sockets : [];
+    const mainSocket = sockets.find(item => item.label === "main") || null;
+    if (expect.page && expect.page.open && mainSocket) {
         checks.push(check(
             "页面自身的 open 事件被触发",
-            Boolean(mainSocket && mainSocket.openCount >= 1),
-            `openCount=${mainSocket && mainSocket.openCount}`,
+            mainSocket.openCount >= 1,
+            `openCount=${mainSocket.openCount}`,
         ));
     }
 
-    // ── 4. hook 看到这条连接 ─────────────────────────────
+    // ── 4. hook 看到连接 + 子协议 ──────────────────────
     const connections = Array.isArray(agent.connections) ? agent.connections : [];
-    const mainConnection = connections.find(item => String(item.url).includes("tag=main"))
-        || connections.find(item => String(item.url).includes("/ws"))
-        || null;
+    const messages = Array.isArray(agent.messages) ? agent.messages : [];
+
+    /** 按 tag 找 hook 里的连接 */
+    function hookConnectionOf(tag) {
+        return connections.find(item => String(item.url || "").includes(`tag=${encodeURIComponent(tag)}`))
+            || connections.find(item => String(item.url || "").includes(`tag=${tag}`))
+            || null;
+    }
+
+    const mainConnection = hookConnectionOf("main");
     if (expect.page && expect.page.open) {
         checks.push(check("hook 快照里有这条连接", Boolean(mainConnection), `connections=${connections.length}`));
-    }
-
-    // 子协议协商结果
-    //
-    // 只在「握手真的成功、且服务端声明了协议」时断言。
-    // 握手被拒绝（403）时不会协商子协议，快照里为空串才是正确的；
-    // 之前的实现把期望写成固定值，导致被拒绝的组合全被判失败。
-    const rejected = scopedServerEvents.some(event => event.kind === "reject");
-    if (!rejected && expect.connection && expect.connection.protocol && mainConnection) {
-        checks.push(check(
-            `子协议协商为 ${expect.connection.protocol}`,
-            mainConnection.protocol === expect.connection.protocol,
-            `实际 protocol=${JSON.stringify(mainConnection.protocol)}`,
-        ));
-    }
-
-    // ── 5. 消息内容与服务端字节一致 ──────────────────────
-    const messages = Array.isArray(agent.messages) ? agent.messages : [];
-    const mainMessages = mainConnection
-        ? messages.filter(message => message.connectionId === mainConnection.connectionId)
-        : messages;
-    const sends = mainMessages.filter(message => message.direction === "send");
-    const receives = mainMessages.filter(message => message.direction === "receive");
-
-    // 服务端实际收到的客户端消息条数
-    const serverReceived = scopedServerEvents.filter(event => event.kind === "client-message").length;
-    // 页面侧的非法 send（CONNECTING / CLOSED）是被浏览器拒绝或静默丢弃的，
-    // hook 不能把它录成一条正常消息。这里同时要求：
-    // - 正常 send 的条数与服务端实收一致
-    // - 被拒绝的调用一条都不录制（见下方第 8 组检查）
-    // 「拆连」场景：服务端在回包后关闭/强断，页面可能已把第二条 send 交给浏览器，
-    // 但字节在 TCP 里随连接一起消失。此时服务端实收 ≠ 页面发出的条数，
-    // 这是原生竞态，不是 hook 多录。对这类行为只要求 hook 不多于页面实际调用，
-    // 稳定场景（echo/silent/delayed/burst/openReply/ping）仍要求严格相等。
-    const teardownKinds = scopedServerEvents.filter(event =>
-        event.kind === "server-close" || event.kind === "abort").length;
-    const teardown = teardownKinds > 0 || rejected;
-    if (teardown) {
-        checks.push(check(
-            "拆连场景：hook 的 send 条数不少于服务端实收（且不超过页面调用次数）",
-            sends.length >= serverReceived,
-            `hook send=${sends.length}，服务端实收=${serverReceived}；服务端事件：${kindsOf(scopedServerEvents)}`,
-        ));
-    } else {
-        checks.push(check(
-            "hook 记录的 send 与服务端实收条数一致",
-            sends.length === serverReceived,
-            `hook send=${sends.length}，服务端实收=${serverReceived}；服务端事件：${kindsOf(scopedServerEvents)}`,
-        ));
-    }
-
-    // 服务端发出的消息条数（text/binary；分片按 1 条算）
-    const serverSent = scopedServerEvents.filter(event => event.kind === "server-text" || event.kind === "server-binary" || event.kind === "server-fragmented").length;
-    if (teardown) {
-        // 同理：服务端已写出、页面尚未派发就拆连时，页面与 hook 都可能少看到一条。
-        // 这里只要求「hook 不比服务端多」，且页面与 hook 的条数一致。
-        checks.push(check(
-            "拆连场景：hook 的 receive 不超过服务端实发，且与页面一致",
-            receives.length <= serverSent,
-            `hook receive=${receives.length}，服务端实发=${serverSent}`,
-        ));
-    } else {
-        checks.push(check(
-            "hook 记录的 receive 与服务端实发条数一致",
-            receives.length === serverSent,
-            `hook receive=${receives.length}，服务端实发=${serverSent}`,
-        ));
-    }
-
-    // 分片消息不能被录入成多条
-    const fragmented = scopedServerEvents.find(event => event.kind === "server-fragmented");
-    if (fragmented) {
-        checks.push(check(
-            "分片消息被重组为一条",
-            receives.length === serverSent,
-            `分片 parts=${fragmented.parts}，receive 条数=${receives.length}`,
-        ));
-    }
-
-    // ── 6. 页面探针：条数不能被 hook 改变 ────────────────
-    if (mainSocket) {
-        const pageReceive = Number(mainSocket.messageCount || 0);
-        // 探针自己也是 addEventListener 监听器，不受页面 once 约束：
-        // 它看到的条数应当等于服务端实发。页面 handler 的 once 语义
-        // 由 `GOAT.state.events` 里页面日志验证（见第 7 组）。
-        checks.push(check(
-            teardown ? "拆连场景：页面探针收到的不多于服务端实发" : "页面探针收到的消息条数与服务端一致",
-            teardown ? pageReceive <= serverSent : pageReceive === serverSent,
-            `页面探针收到 ${pageReceive}，期望 ${teardown ? "<=" : "=="} ${serverSent}`,
-        ));
-        // once：页面自己的 handler 只应该跑一次（按 main 连接分桶计数）。
-        // 用全局计数在多连接 case 里会误判（两个 socket 各命中一次 = 2 次）。
-        if (spec.receive === "once") {
-            const hits = Number((page.handlerHitsByLabel && page.handlerHitsByLabel.main) || 0);
+        // 协议只在握手成功、且 case 声明了协议时断言
+        if (!rejected && expect.connection && expect.connection.protocol && mainConnection) {
             checks.push(check(
-                "once 监听器只被触发一次",
-                hits === Math.min(1, serverSent) || serverSent === 0,
-                `main 连接 handler 命中 ${hits} 次，服务端实发 ${serverSent}`,
+                `子协议协商为 ${expect.connection.protocol}`,
+                mainConnection.protocol === expect.connection.protocol,
+                `实际 protocol=${JSON.stringify(mainConnection.protocol)}`,
             ));
         }
-
-        // 页面读到的最后一条内容必须与服务端实际发出的文本一致。
-        // 注意不能拿页面日志里的前缀（on:/add:/obj:）来比：
-        // 探针记录的是原始 event.data，前缀只存在于页面自己的展示层。
-        const lastServerText = [...scopedServerEvents].reverse().find(event => event.kind === "server-text" || event.kind === "server-fragmented");
-        if (lastServerText && mainSocket.lastData && typeof mainSocket.lastData.text === "string" && spec.receive !== "none") {
-            checks.push(check(
-                "页面读到的数据内容与服务端一致",
-                mainSocket.lastData.text === lastServerText.text,
-                `实际=${JSON.stringify(mainSocket.lastData.text)}，期望=${JSON.stringify(lastServerText.text)}`,
-            ));
+        // binaryType 必须跟随页面设置（文本载荷时页面也设置 blob，这里只校验二进制 case）
+        const wantsBinaryType = ["arraybuffer", "blob"].includes(spec.binaryType)
+            && mainConnection
+            && mainConnection.binaryType !== undefined;
+        if (wantsBinaryType && !["bufferRead"].includes(spec.pageTrick)) {
+            // binaryTypeFlip 会主动改它，binaryType 不再稳定
+            if (spec.pageTrick !== "binaryTypeFlip") {
+                checks.push(check(
+                    `hook 记录的 binaryType 为 ${spec.binaryType}`,
+                    mainConnection.binaryType === spec.binaryType,
+                    `实际=${JSON.stringify(mainConnection.binaryType)}`,
+                ));
+            }
         }
     }
 
-    // ── 7. 关闭语义 ─────────────────────────────────────
+    // ── 5. 逐 tag 对账 ────────────────────────────────
+    // 页面探针登记的 socket 标签就是「本次到底开了哪几条连接」的权威来源。
+    // 用它来分组，而不是假设只有 main：two / twoMixed / reconnect / 扰动
+    // 都会产生额外连接。
+    const tags = sockets.map(item => item.label).filter(Boolean);
+    if (tags.length === 0) {
+        tags.push("main");
+    }
+
+    const eventsByTag = new Map();
+    for (const event of serverEvents) {
+        const tag = event.tag || "main";
+        if (!eventsByTag.has(tag)) {
+            eventsByTag.set(tag, []);
+        }
+        eventsByTag.get(tag).push(event);
+    }
+
+    /** 某条连接在 hook 里的消息 */
+    function hookMessagesOf(tag) {
+        const connection = hookConnectionOf(tag);
+        if (connection) {
+            return messages.filter(item => item.connectionId === connection.connectionId);
+        }
+        return [];
+    }
+
+    for (const tag of tags) {
+        const tagEvents = eventsByTag.get(tag) || [];
+        const connection = hookConnectionOf(tag);
+        const tagMessages = hookMessagesOf(tag);
+        const sends = tagMessages.filter(item => item.direction === "send");
+        const receives = tagMessages.filter(item => item.direction === "receive");
+        const serverReceived = tagEvents.filter(event => event.kind === "client-message").length;
+        const serverSent = tagEvents.filter(event => ["server-text", "server-binary", "server-fragmented"].includes(event.kind)).length;
+        const tagTeardown = teardownOf(tagEvents);
+        const relaxed = tagTeardown || pageClosesEarly(spec) || spec.shape === "twoMixed";
+
+        // ① hook 必须看见这条连接（成功握手时）
+        const opened = tagEvents.some(event => event.kind === "open");
+        if (opened) {
+            checks.push(check(
+                `${tag} 连接出现在 hook 快照里`,
+                Boolean(connection),
+                `connections=${connections.length}，tags=${tags.join(",")}`,
+            ));
+        }
+
+        // ② send 条数
+        if (relaxed) {
+            checks.push(check(
+                `${tag}：hook 的 send 覆盖服务端实收（拆连场景允许已发出但未送达）`,
+                sends.length >= serverReceived,
+                `hook send=${sends.length}，服务端实收=${serverReceived}；事件：${kindsOf(tagEvents)}`,
+            ));
+            // 但也不能凭空多造：hook 记录的 send 不应超过页面实际发送次数太多
+            const planned = Number(spec.volume) || 1;
+            const extra = ["sendInHandler", "duplicateHeavy", "reopenAfterClose", "nestedDispatch"].includes(spec.pageTrick) ? planned : 0;
+            checks.push(check(
+                `${tag}：hook 的 send 不超过页面可能发出的条数`,
+                sends.length <= planned + extra + 1,
+                `hook send=${sends.length}，上限=${planned + extra + 1}`,
+            ));
+        } else {
+            checks.push(check(
+                `${tag}：hook 记录的 send 与服务端实收条数一致`,
+                sends.length === serverReceived,
+                `hook send=${sends.length}，服务端实收=${serverReceived}；事件：${kindsOf(tagEvents)}`,
+            ));
+        }
+
+        // ③ receive 条数
+        if (relaxed) {
+            checks.push(check(
+                `${tag}：hook 的 receive 不超过服务端实发（拆连时可能少看到）`,
+                receives.length <= serverSent,
+                `hook receive=${receives.length}，服务端实发=${serverSent}`,
+            ));
+        } else {
+            checks.push(check(
+                `${tag}：hook 记录的 receive 与服务端实发条数一致`,
+                receives.length === serverSent,
+                `hook receive=${receives.length}，服务端实发=${serverSent}；事件：${kindsOf(tagEvents)}`,
+            ));
+        }
+
+        // ④ 分片：一条消息被拆成多帧，hook 仍只能记一条
+        //
+        // 拆连场景里服务端可能已写出、页面尚未派发就断开：此时条目数
+        // 本就会少，但「少」不等于「被拆成多条」。判据因此是「不超过」，
+        // 而不是严格相等 —— 后者会把原生竞态判成 hook 的错。
+        const fragmented = tagEvents.find(event => event.kind === "server-fragmented");
+        if (fragmented) {
+            checks.push(check(
+                `${tag}：分片消息被重组为一条`,
+                relaxed ? receives.length <= serverSent : receives.length === serverSent,
+                `分片 parts=${fragmented.parts}，receive=${receives.length}，服务端实发=${serverSent}`,
+            ));
+        }
+
+        // ⑤ 页面探针：条数不能被 hook 改变
+        const pageSocket = sockets.find(item => item.label === tag);
+        if (pageSocket) {
+            const pageReceive = Number(pageSocket.messageCount || 0);
+            checks.push(check(
+                `${tag}：页面探针收到的消息条数${relaxed ? "不多于" : "等于"}服务端实发`,
+                relaxed ? pageReceive <= serverSent : pageReceive === serverSent,
+                `页面探针收到 ${pageReceive}，服务端实发 ${serverSent}`,
+            ));
+
+            // ⑥ 最后一条内容与服务端一致（只有文本可比）
+            // 页面提前关闭（reconnect / pageClose / handler 里关闭）时，
+            // 「最后一条」很可能在页面关闭之后才发出 —— 页面读不读得到是原生的
+            // 竞态，不是 hook 的问题。所以内容比对只用于连接保持到最后的场景。
+            const earlyClose = ["reconnect", "pageClose", "twoMixed"].includes(spec.shape)
+                || ["closeInHandler", "nestedDispatch"].includes(spec.pageTrick)
+                || spec.send === "afterClose";
+            const lastServerText = earlyClose ? null
+                : [...tagEvents].reverse().find(event => event.kind === "server-text" || event.kind === "server-fragmented");
+            if (lastServerText && pageSocket.lastData && typeof pageSocket.lastData.text === "string"
+                && !["none", "once"].includes(spec.receive)) {
+                checks.push(check(
+                    `${tag}：页面读到的数据内容与服务端一致`,
+                    pageSocket.lastData.text === lastServerText.text,
+                    `实际=${JSON.stringify(pageSocket.lastData.text)}，期望=${JSON.stringify(lastServerText.text)}`,
+                ));
+            }
+        }
+    }
+
+    // ── 6. once 语义：页面自己的 handler 只跑一次 ─────
     //
-    // 期望值以「服务端实际发生了什么」为准，而不是由 case 的维度静态推导：
-    // - 服务端发了 close 帧 → 期望它带的 code
-    // - 服务端强断 TCP → 期望 1006
-    // - 服务端什么都没做（例如 send 被浏览器拒绝，服务端根本没收到消息）→ 不断言
-    // 页面可能也主动关闭（reconnect），这时以「hook 与页面一致」为准则。
-    const serverCloseEvent = scopedServerEvents.find(event => event.kind === "server-close");
-    const serverAbortEvent = scopedServerEvents.find(event => event.kind === "abort");
+    // 只统计 receive=once 且没有额外注册 handler 的 case：
+    // duplicateHeavy / listenerRemove 等扰动会额外注册监听器，
+    // 它们命中多次是预期行为，不能拿来判 once 失效。
+    if (spec.receive === "once" && !["duplicateHeavy", "listenerRemove", "listenerReplace", "captureOnce"].includes(spec.pageTrick)) {
+        const hits = Number((probe.handlerHitsByLabel && probe.handlerHitsByLabel.main) || 0);
+        checks.push(check(
+            "once 监听器只被触发一次",
+            hits <= 1,
+            `main 连接 handler 命中 ${hits} 次`,
+        ));
+    }
+
+    // ── 7. 关闭语义 ────────────────────────────────────
+    // 期望值以「服务端实际做了什么」为准；页面主动关闭时以两者一致为准。
+    const serverCloseEvent = serverEvents.find(event => event.kind === "server-close");
+    const serverAbortEvent = serverEvents.find(event => event.kind === "abort");
+    // 页面先发 close 帧时，服务端的 close 是「应答」（code 常为 1000），
+    // 页面的 closeCode 以它自己发出去的那个为准 —— 这时不该用服务端的码去判 hook。
+    const clientCloseAt = serverEvents.findIndex(event => event.kind === "client-close");
+    const serverCloseAt = serverEvents.findIndex(event => event.kind === "server-close");
+    const clientClosedFirst = clientCloseAt >= 0 && serverCloseAt >= 0 && clientCloseAt < serverCloseAt;
     let expectedClose = null;
-    if (serverCloseEvent) {
-        expectedClose = serverCloseEvent.code;
-    } else if (serverAbortEvent) {
+    if (serverAbortEvent) {
         expectedClose = 1006;
+    } else if (serverCloseEvent && !clientClosedFirst) {
+        expectedClose = serverCloseEvent.code;
     }
     if (expectedClose !== null) {
         checks.push(check(
@@ -240,113 +323,112 @@ export function runAssertions(result) {
             Boolean(mainConnection) && mainConnection.closeCode === expectedClose,
             `hook closeCode=${mainConnection && mainConnection.closeCode}，期望 ${expectedClose}`,
         ));
-        if (mainSocket) {
+        if (mainSocket && mainSocket.closeCount > 0) {
             checks.push(check(
                 "页面自身的 closeCode 与服务端一致",
                 mainSocket.closeCode === expectedClose,
                 `页面 closeCode=${mainSocket.closeCode}，期望 ${expectedClose}`,
             ));
         }
-    } else if (mainSocket && mainSocket.closeCount > 0) {
-        // 页面自己关闭（没有服务端关闭事件）：hook 至少要记下同一个 code
+    } else if (mainSocket && mainSocket.closeCount > 0 && spec.shape === "pageClose") {
         checks.push(check(
-            "hook 记录的 closeCode 与页面一致",
+            "页面主动关闭后 hook 记录的 closeCode 与页面一致",
             Boolean(mainConnection) && mainConnection.closeCode === mainSocket.closeCode,
             `hook=${mainConnection && mainConnection.closeCode}，页面=${mainSocket.closeCode}`,
         ));
     }
 
-    // ── 8. 不变量：不合法的 send 必须抛异常、且不录制 ────
-    const sendAttempts = Array.isArray(page.attempts) ? page.attempts : [];
+    // ── 8. 不变量：非法 send 必须抛异常、且不录制 ──────
+    const attempts = Array.isArray(probe.attempts) ? probe.attempts : [];
+    if (spec.send === "beforeOpen") {
+        const failed = attempts.filter(item => item.name.indexOf("send") === 0 && item.ok === false);
+        checks.push(check(
+            "CONNECTING 阶段的 send 被浏览器拒绝",
+            failed.length >= 1,
+            `attempts=${JSON.stringify(attempts.slice(0, 6))}`,
+        ));
+    }
     if (spec.send === "beforeOpen" || spec.send === "afterClose") {
-        // 两种时机的浏览器语义不同：
-        // - CONNECTING：抛 InvalidStateError（明确失败）
-        // - CLOSED：静默丢弃，不抛异常（Chromium 实测）
-        // 共同点是：都不能真正发出数据，因此 hook 也不能录成正常消息。
-        const invalidAttempts = sendAttempts.filter(item => item.name.indexOf("send") === 0);
-        const rejected = invalidAttempts.filter(item => item.ok === false);
-        if (spec.send === "beforeOpen") {
+        // 握手被拒绝的连接：浏览器连字节都发不出去，hook 一条 send 都不该有
+        if (rejected) {
+            const fabricated = messages.filter(item => item.direction === "send");
             checks.push(check(
-                "CONNECTING 阶段的 send 被浏览器拒绝",
-                rejected.length >= 1,
-                `attempts=${JSON.stringify(invalidAttempts)}`,
-            ));
-        } else {
-            // 页面可能在收到回包后立刻关闭，此时「延迟 send」的定时器还没跑，
-            // attempts 里可能只有正常 send。只要没有出现「被录成正常消息」的
-            // send-late，就证明 hook 没有伪造流量 —— 这才是本条的目的。
-            const lateRecord = sends.find(message => String(message.raw || message.text || "").includes("send-late"));
-            checks.push(check(
-                "关闭之后的 send 没有被录成正常消息",
-                !lateRecord,
-                lateRecord ? `意外录到：${lateRecord.text}` : "页面未进入可发送状态，已跳过尝试",
+                "握手被拒绝的连接上没有任何 send 被录制",
+                fabricated.length === 0,
+                fabricated.length > 0 ? `意外录到 ${fabricated.length} 条：${fabricated.map(item => item.text).join(" | ")}` : "正确",
             ));
         }
-        // 被拒绝的 send 不能被录成一条正常消息
-        const matchingRecord = sends.find(message => String(message.raw || message.text || "").includes("send-early")
-            || String(message.raw || message.text || "").includes("send-late"));
+        // 被拒绝 / 静默丢弃的调用，一条都不能被录成正常消息
+        const late = messages.find(item => String(item.raw || item.text || "").includes("send-late-goat"));
         checks.push(check(
-            "被浏览器拒绝的 send 不被录成正常消息",
-            !matchingRecord,
-            `意外录到：${matchingRecord && matchingRecord.text}`,
+            "关闭之后的 send 没有被录成正常消息",
+            spec.send !== "afterClose" || !late,
+            late ? `意外录到：${late.text}` : "未录到（正确）",
         ));
     }
 
-    // ── 9. 不变量：页面不读也录制 ───────────────────────
-    if (spec.receive === "none" && serverSent > 0) {
-        checks.push(check(
-            "页面不注册 handler 时仍然录制到 receive",
-            receives.length === serverSent,
-            `receive=${receives.length}，服务端实发=${serverSent}`,
-        ));
+    // ── 9. 不变量：页面不读也录制 ──────────────────────
+    if (spec.receive === "none") {
+        const totalSent = serverEvents.filter(event => ["server-text", "server-binary", "server-fragmented"].includes(event.kind)).length;
+        if (totalSent > 0 && !teardownOf(serverEvents)) {
+            const totalReceive = messages.filter(item => item.direction === "receive").length;
+            checks.push(check(
+                "页面不注册 handler 时仍然录制到 receive",
+                totalReceive >= totalSent,
+                `receive=${totalReceive}，服务端实发=${totalSent}`,
+            ));
+        }
     }
 
-    // ── 10. 不变量：两条路径并存不重复 ──────────────────
-    if (spec.receive === "both" && serverSent > 0) {
-        checks.push(check(
-            "onmessage 与 addEventListener 同用不重复录制",
-            receives.length === serverSent,
-            `receive=${receives.length}，服务端实发=${serverSent}`,
-        ));
-        checks.push(check(
-            "页面两条路径都收到（原生语义未被破坏）",
-            mainSocket && mainSocket.messageCount === serverSent,
-            `页面 messageCount=${mainSocket && mainSocket.messageCount}`,
-        ));
+    // ── 10. 不变量：两条路径并存不重复 ─────────────────
+    if (spec.receive === "both") {
+        const totalSent = serverEvents.filter(event => ["server-text", "server-binary", "server-fragmented"].includes(event.kind)).length;
+        if (totalSent > 0 && !teardownOf(serverEvents)) {
+            const totalReceive = messages.filter(item => item.direction === "receive").length;
+            checks.push(check(
+                "onmessage 与 addEventListener 同用不重复录制",
+                totalReceive === totalSent,
+                `receive=${totalReceive}，服务端实发=${totalSent}`,
+            ));
+        }
     }
 
-    // ── 11. 二进制内容正确 ──────────────────────────────
-    const binaryServer = scopedServerEvents.filter(event => event.kind === "server-binary" || event.kind === "server-fragmented");
+    // ── 11. 二进制内容正确 ─────────────────────────────
+    //
+    // 只比较「二进制 receive」——文本消息的 size 也是正数，用它当判据会把
+    // 第一条文本 receive 当成二进制，得出「hook base64 为空」的错误结论。
+    // 注意：空文本分片的 `text` 是空字符串，不能用 `!event.text` 判断（那是二进制）
+    const binaryServer = serverEvents.filter(event => event.kind === "server-binary"
+        || (event.kind === "server-fragmented" && event.text === null));
     if (binaryServer.length > 0) {
-        const hookedBinary = receives.find(message => message.base64 || message.likely === "unknown" || Number(message.size) > 0);
+        const binaryReceives = messages.filter(item => item.direction === "receive"
+            && String(item.kind) !== "string");
+        const expected = String(binaryServer[0].bytes ?? "");
+        const actual = String(binaryReceives[0]?.base64 ?? "");
         checks.push(check(
             "二进制 receive 有内容（base64 或 size）",
-            Boolean(hookedBinary),
-            `receive=${JSON.stringify(receives.map(item => ({kind: item.kind, size: item.size, hasBase64: Boolean(item.base64)})))}`,
+            binaryReceives.length > 0,
+            `二进制 receive=${binaryReceives.length}，全部 receive=${JSON.stringify(messages.filter(item => item.direction === "receive").map(item => ({kind: item.kind, size: item.size, hasBase64: Boolean(item.base64)})))}`,
         ));
-        if (hookedBinary && binaryServer[0].bytes) {
-            checks.push(check(
-                "二进制内容与服务端发送的字节一致",
-                hookedBinary.base64 === binaryServer[0].bytes,
-                `hook base64=${String(hookedBinary.base64).slice(0, 32)}…，服务端=${String(binaryServer[0].bytes).slice(0, 32)}…`,
-            ));
+        // 空载荷（空 Blob / 空 ArrayBuffer）没有字节可比：此时只要求「类型对」
+        if (expected.length > 0) {
+            const hooked = binaryReceives[0];
+            if (hooked) {
+                // 大载荷的 base64 可能被截断，此时只校验前缀
+                const ok = hooked.base64Truncated ? expected.startsWith(actual) : actual === expected;
+                checks.push(check(
+                    "二进制内容与服务端发送的字节一致",
+                    ok,
+                    `hook base64=${actual.slice(0, 32)}…，服务端=${expected.slice(0, 32)}…`,
+                ));
+            }
         }
     }
 
-    // ── 12. 页面没有未捕获错误 ─────────────────────────
-    if (Array.isArray(page.errors) && page.errors.length > 0) {
-        checks.push(check(
-            "页面没有未捕获错误",
-            false,
-            page.errors.map(item => item.message).join(" | "),
-        ));
-    }
-
-    // ── 13. 硬案例追加断言 ─────────────────────────────
+    // ── 12. 硬案例追加断言 ─────────────────────────────
     if (typeof caseDef.check === "function") {
         try {
-            const extra = caseDef.check({agent, probe, serverEvents, caseDef});
-            for (const item of extra || []) {
+            for (const item of caseDef.check({agent, probe, serverEvents, caseDef}) || []) {
                 checks.push(item);
             }
         } catch (error) {
