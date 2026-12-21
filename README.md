@@ -272,6 +272,9 @@ GitHub Pages 只能托管静态文件，**不能运行 node 服务端**。所以
 因此：**看**不必本地，**验收**必须本地。演示页面里也写明了这一点，
 不允许读者把演示结果当成验收结论。
 
+完整的部署形态分析（为什么 Pages 不能承载验收、未来若要完全在线需要什么）
+见 [docs/deployment.md](docs/deployment.md)。
+
 
 ## 给 websocket-hook 的集成
 
