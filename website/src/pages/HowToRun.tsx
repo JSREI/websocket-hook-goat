@@ -103,6 +103,40 @@ export function HowToRun() {
           实测吞吐约 251 ms/条（8 路并发）。跑完整个空间约 149 万机器小时 ——
           这正是 anchors 定点回归与 shard-run.sh 分片累加存在的理由。
         </div>
+
+        <div className="reveal" style={{ marginTop: 34 }}>
+          <h3 style={{ fontSize: 17, margin: "0 0 6px", letterSpacing: "-0.01em" }}>
+            靶场能不能跑在 GitHub Pages 上？
+          </h3>
+          <div className="dim" style={{ fontSize: 13.5, marginBottom: 14 }}>
+            可以，但要分清三件事。这也是本站点自身的部署方式。
+          </div>
+          <div className="tiers">
+            <div className="tier-row head">
+              <span>用途</span>
+              <span>能否在 Pages</span>
+              <span>关键约束</span>
+              <span>说明</span>
+            </div>
+            {[
+              ["静态官网", "能", "无", "Vite 构建产物，Pages 直接托管"],
+              ["在线演示", "能（形态不同）", "无 node 进程", "服务端剧本改在页面内执行"],
+              ["完整验收", "不能", "真实 TCP / 帧时序", "三层断言的事实层必须是真实服务端"],
+            ].map(([use, ok, limit, note]) => (
+              <div className="tier-row" key={use}>
+                <span className="tier-name">{use}</span>
+                <span className="tier-size" style={{ color: ok === "不能" ? "var(--red)" : "var(--green)" }}>{ok}</span>
+                <span className="tier-time">{limit}</span>
+                <span className="tier-use">{note}</span>
+              </div>
+            ))}
+          </div>
+          <div className="note warn">
+            <b>为什么不能把服务端也搬过去</b>：Service Worker 拦的是 fetch，拦不住 WebSocket 的升级握手；
+            <code>new WebSocket()</code> 一定要求真实 TLS 端点。所以演示只能用「替身 WebSocket + 页面内剧本」，
+            而不能用「假 WS 服务端」。完整论证与实测记录见仓库 <code>docs/deployment.md</code>。
+          </div>
+        </div>
       </div>
     </section>
   );

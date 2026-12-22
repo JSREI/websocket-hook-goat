@@ -1294,9 +1294,10 @@ section.band.tight {
   background: var(--bg-1);
 }
 
+/* 列宽按内容分配：说明列吃掉剩余空间，避免出现大片空白 */
 .tier-row {
   display: grid;
-  grid-template-columns: 148px 150px 128px minmax(0, 1fr);
+  grid-template-columns: minmax(120px, 0.9fr) minmax(96px, 0.7fr) minmax(110px, 0.8fr) minmax(0, 2.2fr);
   gap: 14px;
   padding: 13px 20px;
   align-items: baseline;
@@ -1314,6 +1315,11 @@ section.band.tight {
   text-transform: uppercase;
   color: var(--fg-3);
   background: rgba(255, 255, 255, 0.02);
+  /* 表头不该被内容撑高；给固定行高，避免出现一片空带 */
+  min-height: 0;
+  line-height: 1.6;
+  padding-top: 11px;
+  padding-bottom: 11px;
 }
 
 .tier-name {
