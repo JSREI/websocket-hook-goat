@@ -5,28 +5,17 @@
  * 靶场原本是「本地 node 服务端 + 真实 Chromium」。Pages 上没有 node 进程，
  * 所以这里把**服务端剧本搬进页面**，用一个「替身 WebSocket」承载它。
  *
- * 替身 WebSocket 实现的是**原生 WebSocket 的语义**（readyState / send /
- * close / addEventListener / onmessage / binaryType），只是数据来自剧本
- * 而不是网络。这样「页面代码怎么写」与真实站点一致 —— 这正是靶场要考的东西。
+ * 替身 WebSocket 实现的是原生 WebSocket 的语义（readyState / send / close /
+ * addEventListener / onmessage / binaryType），只是数据来自剧本而不是网络。
+ * 这样「页面代码怎么写」与真实站点一致 —— 这正是靶场要考的东西。
  *
- * 必须诚实标注的差异（页面上也写了）：
- *   没有真实 TCP；强断是「不写 close 帧直接断开」；没有握手阶段 HTTP。
- * 因此本节定位是交互演示，验收结论仍以本地 `npm run verify:*` 为准。
+ * 必须诚实标注的差异：没有真实 TCP；强断是「不写 close 帧直接断开」；
+ * 没有握手阶段 HTTP。因此本节定位是交互演示，验收结论仍以本地为准。
+ *
+ * 版式：左侧参数面板，右侧一台「控制台」（三个标签页：服务端 / 页面 / 接收）。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Select,
-  Space,
-  Typography,
-  Button,
-  Input,
-  Tag,
-  Alert,
-  Segmented,
-  Descriptions,
-  Divider,
-} from "antd";
-import { PlayCircleOutlined, ReloadOutlined, SendOutlined, ClearOutlined } from "@ant-design/icons";
+import { Select, Segmented, Input } from "antd";
 import data from "../data/anchors.json";
 import type { GoatAction, GoatScript } from "../types";
 
@@ -53,9 +42,9 @@ const CASES = data.cases as unknown as DemoCase[];
 
 type ReceiveMode = "onmessage" | "addEventListener" | "both" | "none";
 type PayloadMode = "text" | "json" | "binary";
+type TabKey = "server" | "page" | "recv";
 
-interface ServerLogEntry {
-  at: number;
+interface LogEntry {
   kind: string;
   detail: string;
 }
@@ -65,7 +54,8 @@ export function Playground() {
   const [receive, setReceive] = useState<ReceiveMode>("addEventListener");
   const [payloadMode, setPayloadMode] = useState<PayloadMode>("text");
   const [text, setText] = useState("hello-goat");
-  const [serverLogs, setServerLogs] = useState<ServerLogEntry[]>([]);
+  const [tab, setTab] = useState<TabKey>("server");
+  const [serverLogs, setServerLogs] = useState<LogEntry[]>([]);
   const [pageLogs, setPageLogs] = useState<string[]>([]);
   const [received, setReceived] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
@@ -76,7 +66,7 @@ export function Playground() {
   const current = CASES[caseIndex];
 
   const logServer = useCallback((kind: string, detail: string) => {
-    setServerLogs(prev => [...prev.slice(-199), { at: Date.now(), kind, detail }]);
+    setServerLogs(prev => [...prev.slice(-199), { kind, detail }]);
   }, []);
   const logPage = useCallback((line: string) => {
     setPageLogs(prev => [...prev.slice(-199), line]);
@@ -102,12 +92,6 @@ export function Playground() {
 
   useEffect(() => reset(), [caseIndex, reset]);
 
-  /**
-   * 建立连接并挂上剧本
-   *
-   * 顺序与真实站点一致：先有 socket（CONNECTING），再 open，再收发。
-   * 剧本里的每个动作都通过 `schedule` 执行，延迟与本地服务端同义。
-   */
   const connect = useCallback(() => {
     reset();
     const socket = new FakeWebSocket({
@@ -121,10 +105,9 @@ export function Playground() {
       timersRef.current.push(timer);
     };
 
-    // ── 页面侧的接收路径：与靶场 receive 维度同名 ──
     const onData = (source: string) => (event: Event) => {
       const value = (event as MessageEvent).data;
-      const description = typeof value === "string" ? JSON.stringify(value).slice(0, 80) : "[binary]";
+      const description = typeof value === "string" ? JSON.stringify(value).slice(0, 76) : "[binary]";
       setReceived(prev => [...prev, `${source} ← ${description}`]);
       logPage(`${source} ← ${description}`);
     };
@@ -164,13 +147,11 @@ export function Playground() {
     };
     socket.onerror = () => logPage("error");
 
-    // ── 服务端剧本（与 cases/anchors.json 完全同源）──
     let receivedCount = 0;
 
     const sendText = (value: string, parts = 1) => {
       const frames = splitText(value, parts);
-      logServer(parts > 1 ? "fragment" : "send", `回包 ${frames.length} 帧 ${JSON.stringify(value).slice(0, 60)}`);
-      // 分片：真的按帧依次派发，页面会收到 N 条 message
+      logServer(parts > 1 ? "fragment" : "send", `${frames.length} 帧 ${JSON.stringify(value).slice(0, 56)}`);
       frames.forEach((frame, index) => {
         later(() => socket.deliver(frame), index * 2);
       });
@@ -183,6 +164,22 @@ export function Playground() {
     const doAbort = () => {
       logServer("abort", "强断通道（无 close 帧）");
       socket.abortFromServer();
+    };
+
+    const runAction = (action: GoatAction, value: unknown) => {
+      if (action.type === "echo") {
+        sendText(String(value));
+      } else if (action.type === "echoFragment") {
+        sendText(String(value), action.parts ?? 3);
+      } else if (action.type === "reply") {
+        sendText(String(action.text ?? ""));
+      } else if (action.type === "replyNonce") {
+        sendText(`nonce-${receivedCount}`);
+      } else if (action.type === "close") {
+        doClose(action.code ?? 1000, action.reason ?? "goat");
+      } else if (action.type === "abort") {
+        doAbort();
+      }
     };
 
     const handleClientMessage = (value: unknown) => {
@@ -202,29 +199,12 @@ export function Playground() {
       }
     };
 
-    const runAction = (action: GoatAction, value: unknown) => {
-      if (action.type === "echo") {
-        sendText(String(value));
-      } else if (action.type === "echoFragment") {
-        sendText(String(value), action.parts ?? 3);
-      } else if (action.type === "reply") {
-        sendText(String(action.text ?? ""));
-      } else if (action.type === "replyNonce") {
-        sendText(`nonce-${receivedCount}`);
-      } else if (action.type === "close") {
-        doClose(action.code ?? 1000, action.reason ?? "goat");
-      } else if (action.type === "abort") {
-        doAbort();
-      }
-    };
-
-    // 握手阶段
     if (current.script.reject) {
       logServer("reject", `握手拒绝 ${current.script.reject.status ?? 403}`);
       socket.rejectFromServer(current.script.reject.status ?? 403, current.script.reject.reason ?? "Forbidden");
       return;
     }
-    logServer("open", "连接建立（虚拟通道）");
+    logServer("open", "连接建立（页面内虚拟通道）");
     socket.openFromServer(current.script.protocol ?? null);
     socket.bindReceive(handleClientMessage);
     for (const action of current.script.onOpen ?? []) {
@@ -236,6 +216,7 @@ export function Playground() {
     const socket = socketRef.current;
     if (!socket || socket.readyState !== 1) {
       logPage("send 被拒绝：连接未打开（真实浏览器会抛 InvalidStateError）");
+      setTab("page");
       return;
     }
     const value = buildPayload(0, payloadMode, text, current.spec.payload);
@@ -252,126 +233,184 @@ export function Playground() {
     [],
   );
 
+  const tabLabel = (key: TabKey) => {
+    if (key === "server") return `服务端 (${serverLogs.length})`;
+    if (key === "page") return `页面 (${pageLogs.length})`;
+    return `接收 (${received.length})`;
+  };
+
   return (
-    <section className="section" id="playground">
-      <Typography.Title level={2} className="section-title">
-        在线演示：在浏览器里跑一条真实 case
-      </Typography.Title>
-      <Typography.Paragraph className="section-lead">
-        下面的 case 来自仓库的锚点目录（<code>cases/anchors.json</code>），
-        服务端剧本与本地验收完全同源。区别只在「网络」这一层：
-        Pages 上没有可运行的服务端，所以剧本直接在页面里执行。
-      </Typography.Paragraph>
+    <section className="band" id="playground">
+      <div className="wrap">
+        <div className="head reveal">
+          <div className="no">04 / DEMO</div>
+          <div>
+            <h2>在线跑一条真实 case</h2>
+            <p>
+              下面的 case 来自仓库的锚点目录（<code>cases/anchors.json</code>），
+              服务端剧本与本地验收<b>完全同源</b>。区别只在「网络」这一层：
+              Pages 上没有可运行的服务端，所以剧本直接在页面里执行。
+            </p>
+          </div>
+        </div>
 
-      <Alert
-        type="warning"
-        showIcon
-        style={{ marginBottom: 18 }}
-        message="演示形态的边界"
-        description="没有真实 TCP、没有握手阶段 HTTP；「强断」是直接断开而非 1006 的完整复刻。因此这里用于交互演示，验收结论以本地 npm run verify:* 为准。"
-      />
+        <div className="note warn reveal" style={{ marginTop: 0, marginBottom: 20 }}>
+          <b>演示形态的边界</b>：没有真实 TCP、没有握手阶段 HTTP；「强断」是直接断开而非 1006 的完整复刻。
+          因此这里用于交互演示，<b>验收结论以本地 npm run verify:* 为准</b>。
+        </div>
 
-      <div className="card">
-        <Space direction="vertical" size={14} style={{ width: "100%" }}>
-          <Space wrap size={12}>
-            <Select
-              style={{ minWidth: 360, maxWidth: 460 }}
-              value={caseIndex}
-              onChange={setCaseIndex}
-              options={options}
-              showSearch
-              optionFilterProp="label"
-            />
-            <Segmented
-              value={receive}
-              onChange={value => setReceive(value as ReceiveMode)}
-              options={[
-                { label: "addEventListener", value: "addEventListener" },
-                { label: "onmessage", value: "onmessage" },
-                { label: "both", value: "both" },
-                { label: "none", value: "none" },
-              ]}
-            />
-            <Segmented
-              value={payloadMode}
-              onChange={value => setPayloadMode(value as PayloadMode)}
-              options={[
-                { label: "文本", value: "text" },
-                { label: "JSON", value: "json" },
-                { label: "二进制", value: "binary" },
-              ]}
-            />
-          </Space>
+        <div className="play">
+          <div className="controls reveal">
+            <div>
+              <div className="ctl-label">Case</div>
+              <Select
+                style={{ width: "100%" }}
+                value={caseIndex}
+                onChange={setCaseIndex}
+                options={options}
+                showSearch
+                optionFilterProp="label"
+                popupMatchSelectWidth={false}
+              />
+            </div>
 
-          <Space wrap>
-            <Input value={text} onChange={event => setText(event.target.value)} addonBefore="payload" style={{ width: 320 }} />
-            <Button type="primary" icon={<PlayCircleOutlined />} onClick={connect}>
-              建立连接
-            </Button>
-            <Button icon={<SendOutlined />} onClick={sendNow}>
-              手动 send
-            </Button>
-            <Button icon={<ReloadOutlined />} onClick={connect}>
-              重连
-            </Button>
-            <Button icon={<ClearOutlined />} onClick={reset}>
-              清空
-            </Button>
-            <Tag color={open ? "green" : "default"}>{open ? "OPEN" : "CLOSED"}</Tag>
-            {closeInfo ? <span className="muted" style={{ fontSize: 13 }}>{closeInfo}</span> : null}
-          </Space>
-
-          <Descriptions
-            size="small"
-            column={2}
-            bordered
-            items={[
-              { key: "id", label: "case id", children: <code>{current.id}</code> },
-              { key: "idx", label: "空间索引", children: <code>{current.index}</code> },
-              { key: "shape", label: "连接形态", children: current.spec.shape },
-              { key: "server", label: "服务端行为", children: current.spec.server },
-              { key: "volume", label: "轮次", children: current.spec.volume },
-              { key: "pace", label: "节奏", children: `${current.spec.pace}ms` },
-            ]}
-          />
-
-          <Divider style={{ margin: "6px 0" }} />
-
-          <LogPanel title="服务端模拟器（按剧本执行）">
-            {serverLogs.length === 0
-              ? "（等待连接）"
-              : serverLogs.map((entry, index) => (
-                  <div key={index}>
-                    <span className="muted">[{entry.kind}]</span> {entry.detail}
-                  </div>
+            <div>
+              <div className="ctl-label">页面接收路径</div>
+              {/* 四选项等宽会截断 addEventListener：改成 2×2 的按钮组，
+                  每个标签都能完整显示 */}
+              <div className="chip-grid">
+                {(
+                  [
+                    ["addEventListener", "addEventListener"],
+                    ["onmessage", "onmessage"],
+                    ["both", "两者都用"],
+                    ["none", "不注册"],
+                  ] as [ReceiveMode, string][]
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`chip ${receive === value ? "on" : ""}`}
+                    onClick={() => setReceive(value)}
+                    title={value}
+                  >
+                    {label}
+                  </button>
                 ))}
-          </LogPanel>
+              </div>
+            </div>
 
-          <LogPanel title="页面自己的监听器">
-            {pageLogs.length === 0 ? "（等待页面动作）" : pageLogs.map((line, index) => <div key={index}>{line}</div>)}
-          </LogPanel>
+            <div>
+              <div className="ctl-label">页内载荷</div>
+              <Segmented
+                block
+                size="small"
+                value={payloadMode}
+                onChange={value => setPayloadMode(value as PayloadMode)}
+                options={[
+                  { label: "文本", value: "text" },
+                  { label: "JSON", value: "json" },
+                  { label: "二进制", value: "binary" },
+                ]}
+              />
+            </div>
 
-          <LogPanel title={`页面收到的消息（${received.length} 条）`} maxHeight={180}>
-            {received.length === 0 ? "（暂无）" : received.map((line, index) => <div key={index}>{line}</div>)}
-          </LogPanel>
-        </Space>
+            <div>
+              <div className="ctl-label">Payload</div>
+              <Input size="small" value={text} onChange={event => setText(event.target.value)} />
+            </div>
+
+            <div className="ctl-actions">
+              <button className="small-btn on" onClick={connect} type="button">
+                建立连接
+              </button>
+              <button className="small-btn" onClick={sendNow} type="button">
+                手动 send
+              </button>
+              <button className="small-btn" onClick={connect} type="button">
+                重连
+              </button>
+              <button className="small-btn" onClick={reset} type="button">
+                清空
+              </button>
+            </div>
+
+            <div className="status">
+              <span className={`status-dot ${open ? "live" : ""}`} />
+              <span>{open ? "OPEN" : "CLOSED"}</span>
+              {closeInfo ? <span style={{ color: "var(--fg-3)" }}>· {closeInfo}</span> : null}
+            </div>
+
+            <div className="meta">
+              <div>{current.id}</div>
+              <div>
+                index {current.index} · volume {current.spec.volume} · pace {current.spec.pace}ms
+              </div>
+            </div>
+          </div>
+
+          <div className="console reveal">
+            <div className="console-head">
+              <div className="tabs">
+                {(["server", "page", "recv"] as TabKey[]).map(key => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`tab ${tab === key ? "on" : ""}`}
+                    onClick={() => setTab(key)}
+                  >
+                    {tabLabel(key)}
+                  </button>
+                ))}
+              </div>
+              <span style={{ flex: 1 }} />
+              <span className="mono dim" style={{ fontSize: 11 }}>
+                {current.spec.shape} · {current.spec.server}
+              </span>
+            </div>
+
+            <div className="logview">
+              {tab === "server" &&
+                (serverLogs.length === 0 ? (
+                  <span className="dim">（等待连接）</span>
+                ) : (
+                  serverLogs.map((entry, index) => (
+                    <div className="logline" key={index}>
+                      <span className={`logkind ${entry.kind}`}>{entry.kind}</span>
+                      <span className="logtext">{entry.detail}</span>
+                    </div>
+                  ))
+                ))}
+              {tab === "page" &&
+                (pageLogs.length === 0 ? (
+                  <span className="dim">（等待页面动作）</span>
+                ) : (
+                  pageLogs.map((line, index) => (
+                    <div className="logline" key={index}>
+                      <span className="logkind">page</span>
+                      <span className="logtext">{line}</span>
+                    </div>
+                  ))
+                ))}
+              {tab === "recv" &&
+                (received.length === 0 ? (
+                  <span className="dim">（页面还没有收到消息）</span>
+                ) : (
+                  received.map((line, index) => (
+                    <div className="logline" key={index}>
+                      <span className="logkind">#{index + 1}</span>
+                      <span className="logtext">{line}</span>
+                    </div>
+                  ))
+                ))}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
 }
 
-function LogPanel({ title, children, maxHeight = 260 }: { title: string; children: React.ReactNode; maxHeight?: number }) {
-  return (
-    <Space direction="vertical" size={6} style={{ width: "100%" }}>
-      <Typography.Text strong>{title}</Typography.Text>
-      <div className="log-box" style={{ maxHeight }}>
-        {children}
-      </div>
-    </Space>
-  );
-}
-
-/** 把文本切成分片帧 */
 function splitText(text: string, parts = 1): string[] {
   if (!(parts > 1) || text.length === 0) {
     return [text];
@@ -384,13 +423,7 @@ function splitText(text: string, parts = 1): string[] {
   return frames;
 }
 
-/** 构造一条载荷：与靶场 harness 的 payload 语义保持一致 */
-function buildPayload(
-  round: number,
-  mode: PayloadMode,
-  text: string,
-  specPayload: string,
-): string | ArrayBuffer {
+function buildPayload(round: number, mode: PayloadMode, text: string, specPayload: string): string | ArrayBuffer {
   if (mode === "binary" || specPayload === "arraybuffer") {
     const buffer = new Uint8Array(4);
     for (let index = 0; index < buffer.length; index += 1) {
@@ -406,7 +439,7 @@ function buildPayload(
 
 function describePayload(value: unknown): string {
   if (typeof value === "string") {
-    return JSON.stringify(value).slice(0, 80);
+    return JSON.stringify(value).slice(0, 76);
   }
   if (value instanceof ArrayBuffer) {
     return `${value.byteLength}B binary`;
@@ -460,7 +493,6 @@ class FakeWebSocket {
 
   send(value: string | ArrayBuffer | Blob | ArrayBufferView) {
     if (this.readyState !== 1) {
-      // 与浏览器语义一致：CONNECTING / CLOSING / CLOSED 时 send 抛 InvalidStateError
       throw new DOMException("WebSocket is not open", "InvalidStateError");
     }
     this.onClientMessage?.(value);
@@ -534,7 +566,6 @@ function makeCloseEvent(code: number, reason: string, wasClean: boolean): CloseE
   try {
     return new CloseEvent("close", { code, reason, wasClean });
   } catch {
-    // 某些环境不允许构造 CloseEvent：退化成一个带同样字段的普通事件
     const event = new Event("close") as Event & { code: number; reason: string; wasClean: boolean };
     event.code = code;
     event.reason = reason;

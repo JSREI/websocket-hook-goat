@@ -1,21 +1,12 @@
 /**
- * 站点骨架 —— 导航、Hero、以及各内容区
+ * 站点骨架
  *
- * 页面结构按「读者的问题顺序」组织，而不是按仓库的目录顺序：
- *   1. 这是什么 / 解决什么问题
- *   2. 它凭什么可信（三层断言）
- *   3. 它有多大（213 亿空间）
- *   4. 它怎么跑起来（在线演示 + 本地验收）
- *   5. 边界在哪里（已知缺口）
+ * 版式规则（见 styles.css）：
+ *   - 每个章节一个编号 + 细规则线，形成编辑式节奏，不用盒子堆砌
+ *   - 顶栏只放导航与仓库入口，不抢焦点
+ *   - 滚动入场用 IntersectionObserver，接近系统动效偏好
  */
-import { Layout, Menu, Typography, Space, Button, Tag } from "antd";
-import {
-  ExperimentOutlined,
-  SafetyCertificateOutlined,
-  ThunderboltOutlined,
-  GithubOutlined,
-  RocketOutlined,
-} from "@ant-design/icons";
+import { useEffect } from "react";
 import { Hero } from "./pages/Hero";
 import { Problems } from "./pages/Problems";
 import { Assertions } from "./pages/Assertions";
@@ -24,82 +15,73 @@ import { Playground } from "./pages/Playground";
 import { HowToRun } from "./pages/HowToRun";
 import { Gaps } from "./pages/Gaps";
 
-const REPO_URL = "https://github.com/JSREI/websocket-hook-goat";
-const HOOK_URL = "https://github.com/JSREI/websocket-hook";
+const REPO = "https://github.com/JSREI/websocket-hook-goat";
+const HOOK = "https://github.com/JSREI/websocket-hook";
 
 const NAV = [
-  { key: "problems", label: "为什么需要", href: "#problems", icon: <ExperimentOutlined /> },
-  { key: "assertions", label: "如何保证可信", href: "#assertions", icon: <SafetyCertificateOutlined /> },
-  { key: "space", label: "case 空间", href: "#space", icon: <ThunderboltOutlined /> },
-  { key: "playground", label: "在线演示", href: "#playground", icon: <RocketOutlined /> },
-  { key: "run", label: "本地验收", href: "#run" },
-  { key: "gaps", label: "已知边界", href: "#gaps" },
-];
+  ["#problems", "为什么需要"],
+  ["#assertions", "如何可信"],
+  ["#space", "case 空间"],
+  ["#playground", "在线演示"],
+  ["#run", "本地验收"],
+  ["#gaps", "已知边界"],
+] as const;
+
+function useReveal() {
+  useEffect(() => {
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
+    if (nodes.length === 0) {
+      return;
+    }
+    // 首屏内容不该等观察器：直接标记进入
+    const io = new IntersectionObserver(
+      entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.06 },
+    );
+    for (const node of nodes) {
+      io.observe(node);
+    }
+    return () => io.disconnect();
+  }, []);
+}
 
 export function Site() {
+  useReveal();
+
   return (
-    <Layout style={{ background: "transparent" }}>
-      <header
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 20,
-          backdropFilter: "blur(14px)",
-          background: "rgba(11, 17, 32, 0.72)",
-          borderBottom: "1px solid var(--border)",
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 1160,
-            margin: "0 auto",
-            padding: "10px 24px",
-            display: "flex",
-            alignItems: "center",
-            gap: 16,
-          }}
-        >
-          <Space size={8} align="center" style={{ flex: "0 0 auto" }}>
-            <span
-              style={{
-                width: 30,
-                height: 30,
-                borderRadius: 8,
-                display: "grid",
-                placeItems: "center",
-                background: "linear-gradient(135deg, #22d3ee, #f59e0b)",
-                color: "#04121d",
-                fontWeight: 800,
-                fontSize: 14,
-              }}
-            >
-              WS
-            </span>
-            <Typography.Text strong style={{ whiteSpace: "nowrap" }}>
-              WebSocket Hook Goat
-            </Typography.Text>
-          </Space>
-          <nav style={{ flex: 1, minWidth: 0, overflowX: "auto" }}>
-            <Menu
-              mode="horizontal"
-              selectable={false}
-              style={{ background: "transparent", borderBottom: "none", minWidth: 560 }}
-              items={NAV.map(item => ({
-                key: item.key,
-                icon: item.icon,
-                label: <a href={item.href}>{item.label}</a>,
-              }))}
-            />
+    <>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <a className="brand" href="#top">
+            <span className="brand-mark">WS</span>
+            <span className="brand-name">WebSocket Hook Goat</span>
+          </a>
+          <nav className="topnav">
+            {NAV.map(([href, label]) => (
+              <a key={href} href={href}>
+                {label}
+              </a>
+            ))}
           </nav>
-          <Space size={8} style={{ flex: "0 0 auto" }}>
-            <Button size="small" icon={<GithubOutlined />} href={REPO_URL} target="_blank" rel="noreferrer">
+          <div className="topbar-right">
+            <a className="gh-link" href={REPO} target="_blank" rel="noreferrer">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.995 7.995 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+              </svg>
               仓库
-            </Button>
-          </Space>
+            </a>
+          </div>
         </div>
       </header>
 
-      <main>
+      <main id="top">
         <Hero />
         <Problems />
         <Assertions />
@@ -107,28 +89,23 @@ export function Site() {
         <Playground />
         <HowToRun />
         <Gaps />
-
-        <footer style={{ borderTop: "1px solid var(--border)", marginTop: 24 }}>
-          <div
-            className="section"
-            style={{ paddingTop: 36, paddingBottom: 48, display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center" }}
-          >
-            <Typography.Text type="secondary">
-              WebSocket Hook Goat · 与{" "}
-              <a href={HOOK_URL} target="_blank" rel="noreferrer">
-                websocket-hook
-              </a>{" "}
-              配套使用
-            </Typography.Text>
-            <span style={{ flex: 1 }} />
-            <Space size={6}>
-              <Tag color="cyan">MIT</Tag>
-              <Tag>零依赖服务端</Tag>
-              <Tag>真实 Chromium 验收</Tag>
-            </Space>
-          </div>
-        </footer>
       </main>
-    </Layout>
+
+      <footer className="foot">
+        <div className="wrap foot-inner">
+          <span>WebSocket Hook Goat</span>
+          <span className="dim">·</span>
+          <span>
+            与{" "}
+            <a href={HOOK} target="_blank" rel="noreferrer">
+              websocket-hook
+            </a>{" "}
+            配套使用
+          </span>
+          <span style={{ flex: 1 }} />
+          <span className="mono dim">MIT · 零依赖服务端 · 真实 Chromium 验收</span>
+        </div>
+      </footer>
+    </>
   );
 }

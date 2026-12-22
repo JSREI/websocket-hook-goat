@@ -1,89 +1,160 @@
 /**
- * Hero —— 一句话说清「这是什么、解决什么问题」
+ * Hero —— 一句话说清「这是什么」，并把可复算的数字放在首屏
  *
- * 这里刻意给出三个可复算的数字（空间规模、结构扫描、运行时通过率），
- * 因为读者对「能力靶场」的第一反应通常是「你凭什么说它可信」。
+ * 视觉锚点是右侧的分帧示意图：三帧组成一条消息，正是这个靶场要证明
+ * 「hook 必须重组为一条」的核心难点。它比任何装饰都更能说明产品在做什么。
  */
-import { Button, Space, Typography, Statistic, Row, Col, Tag } from "antd";
-import { GithubOutlined, PlayCircleOutlined, BookOutlined } from "@ant-design/icons";
+import { useEffect, useState } from "react";
 
-const REPO_URL = "https://github.com/JSREI/websocket-hook-goat";
+/**
+ * 首屏数字
+ *
+ * 注意：`21,381,341,850` 这类长数字在窄列里会挤压相邻项，
+ * 所以这里同时给出短写（21.4B）与完整值，由 CSS 决定显示哪一个。
+ */
+const STATS = [
+    { v: "21.4B", k: "可复现 case 空间", accent: true },
+    { v: "100M", k: "结构扫描 · 0 失败" },
+    { v: "4,996", k: "运行时验收 · 0 失败" },
+    { v: "48/48", k: "接收×发送交叉格" },
+];
+
+const LINES = [
+    "> 一条 64KB 消息，服务端拆成 3 个帧下发",
+    "  [fin=0 opcode=1] 21.3KB",
+    "  [fin=0 opcode=0] 21.3KB",
+    "  [fin=1 opcode=0] 21.4KB",
+    "",
+    "  原生页面看到：1 条 message",
+    "  朴素 hook 记成：3 条 —— 下游解析全错",
+    "",
+    "> 靶场断言：分片消息被重组为一条 ← 这才是要考的",
+];
+
+function useTyped() {
+    const [count, setCount] = useState(0);
+    useEffect(() => {
+        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+            setCount(LINES.length);
+            return;
+        }
+        const timers: number[] = [];
+        LINES.forEach((_, index) => {
+            timers.push(window.setTimeout(() => setCount(index + 1), 220 * index + 380));
+        });
+        return () => timers.forEach(t => window.clearTimeout(t));
+    }, []);
+    return count;
+}
 
 export function Hero() {
-  return (
-    <section className="section" style={{ paddingTop: 84, paddingBottom: 48 }}>
-      <Space direction="vertical" size={18} style={{ width: "100%" }}>
-        <div className="tag-row">
-          <span className="pill">面向 Agent</span>
-          <span className="pill">WebSocket 逆向</span>
-          <span className="pill">可机器验收</span>
-        </div>
+    const shown = useTyped();
 
-        <Typography.Title
-          level={1}
-          style={{ margin: 0, fontSize: "clamp(34px, 5vw, 56px)", lineHeight: 1.15, letterSpacing: "-0.03em" }}
-        >
-          WebSocket Hook Goat
-          <span style={{ color: "var(--accent)" }}> 🎯</span>
-        </Typography.Title>
+    return (
+        <section className="hero">
+            <div className="wrap hero-grid">
+                <div>
+                    <span className="eyebrow">WebSocket · 逆向能力靶场</span>
+                    <h1>
+                        给 hook<span className="grad">出考卷</span>
+                        <br />
+                        而不是教它用工具
+                    </h1>
+                    <p className="lede">
+                        真实浏览器、真实服务端、三层独立断言。它不告诉 Agent「该怎么抓」，
+                        而是用可复算的 case 证明：<b>抓到了该抓的、没伪造不该有的、没把页面搞坏</b>。
+                    </p>
 
-        <Typography.Paragraph style={{ fontSize: 19, maxWidth: 780, margin: 0, color: "var(--text-dim)" }}>
-          一个<strong style={{ color: "var(--text)" }}>给工具出考卷</strong>的靶场：不教你
-          怎么用 hook，而是用真实浏览器、真实服务端和三层独立断言，
-          回答那个最要命的问题——
-        </Typography.Paragraph>
+                    <div className="question">
+                        我们凭什么相信 hook <b>抓到了该抓的</b>、<b>没伪造不该有的</b>，并且
+                        <b>没有把页面本身搞坏</b>？
+                    </div>
 
-        <div
-          className="card"
-          style={{
-            maxWidth: 820,
-            borderLeft: "3px solid var(--accent)",
-            fontSize: 17,
-            lineHeight: 1.8,
-          }}
-        >
-          我们凭什么相信 hook <strong>抓到了该抓的</strong>、<strong>没伪造不该有的</strong>，
-          并且<strong>没有把页面本身搞坏</strong>？
-        </div>
+                    <div className="cta">
+                        <a className="btn btn-primary" href="#playground">
+                            在线跑一条 case
+                            <span aria-hidden="true">→</span>
+                        </a>
+                        <a className="btn btn-ghost" href="#run">
+                            本地验收命令
+                        </a>
+                    </div>
 
-        <Space size={12} wrap>
-          <Button type="primary" size="large" icon={<PlayCircleOutlined />} href="#playground">
-            先看在线演示
-          </Button>
-          <Button size="large" icon={<GithubOutlined />} href={REPO_URL} target="_blank" rel="noreferrer">
-            GitHub 仓库
-          </Button>
-          <Button size="large" icon={<BookOutlined />} href="#run" type="link">
-            本地跑完整验收
-          </Button>
-        </Space>
+                    <div className="stat-strip">
+                        {STATS.map(item => (
+                            <div key={item.k}>
+                                <div className={`stat-num ${item.accent ? "accent" : ""}`}>{item.v}</div>
+                                <div className="stat-label">{item.k}</div>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="dim mono" style={{ fontSize: 11.5, marginTop: 10 }}>
+                        精确值：21,381,341,850 条 case · 100,000,000 条结构扫描 · 4,996 条运行时验收
+                    </div>
+                </div>
 
-        <Row gutter={[16, 16]} style={{ marginTop: 18 }}>
-          {[
-            { title: "可复现 case 空间", value: 21381341850, suffix: "条", color: "var(--accent)" },
-            { title: "结构扫描（1 亿条）", value: 100000000, suffix: "0 失败", color: "var(--ok)" },
-            { title: "运行时验收", value: 4996, suffix: "0 失败", color: "var(--ok)" },
-            { title: "维度交叉覆盖", value: 48, suffix: "/48 格", color: "var(--accent-2)" },
-          ].map(item => (
-            <Col xs={24} sm={12} lg={6} key={item.title}>
-              <div className="card" style={{ padding: 18, height: "100%" }}>
-                <Statistic
-                  title={<span className="muted" style={{ fontSize: 13 }}>{item.title}</span>}
-                  value={item.value}
-                  valueStyle={{ color: item.color, fontWeight: 700, fontSize: 26 }}
-                  suffix={<span style={{ fontSize: 13, color: "var(--text-dim)" }}>{item.suffix}</span>}
-                />
-              </div>
-            </Col>
-          ))}
-        </Row>
+                <div>
+                    <div className="term reveal">
+                        <div className="term-bar">
+                            <span className="term-dot" style={{ background: "#ff5f57" }} />
+                            <span className="term-dot" style={{ background: "#febc2e" }} />
+                            <span className="term-dot" style={{ background: "#28c840" }} />
+                            <span className="term-title">frame-lab · 分片为什么难</span>
+                        </div>
+                        <div className="term-body" style={{ minHeight: 248 }}>
+                            {LINES.slice(0, shown).map((line, index) => (
+                                <div
+                                    key={index}
+                                    className={
+                                        line.startsWith(">")
+                                            ? "c-prompt"
+                                            : line.includes("一条") || line.includes("1 条")
+                                              ? "c-ok"
+                                              : line.includes("全错")
+                                                ? "c-key"
+                                                : "c-dim"
+                                    }
+                                >
+                                    {line || " "}
+                                </div>
+                            ))}
+                            {shown < LINES.length ? <span className="cursor" /> : <span className="c-ok">✓</span>}
+                        </div>
+                    </div>
 
-        <div className="tag-row" style={{ marginTop: 4 }}>
-          <Tag color="cyan">真实 Chromium + document-start 注入</Tag>
-          <Tag color="gold">零依赖 WebSocket 服务端</Tag>
-          <Tag color="green">分片 / 强断 / 握手拒绝 / 自定义关闭码</Tag>
-        </div>
-      </Space>
-    </section>
-  );
+                    <div className="frames reveal">
+                        <div className="frames-cap">
+                            <span>message = 3 frames</span>
+                            <span>RFC 6455 §5</span>
+                        </div>
+                        <div className="frame-row">
+                            <span className="frame-tag">frame #1</span>
+                            <div className="frame-cells">
+                                <span className="frame-cell fin">fin=0 · text</span>
+                                <span className="frame-cell cont">payload 21.3KB</span>
+                            </div>
+                        </div>
+                        <div className="frame-row">
+                            <span className="frame-tag">frame #2</span>
+                            <div className="frame-cells">
+                                <span className="frame-cell fin">fin=0 · cont</span>
+                                <span className="frame-cell cont">payload 21.3KB</span>
+                            </div>
+                        </div>
+                        <div className="frame-row">
+                            <span className="frame-tag">frame #3</span>
+                            <div className="frame-cells">
+                                <span className="frame-cell fin">fin=1 · cont</span>
+                                <span className="frame-cell cont">payload 21.4KB</span>
+                            </div>
+                        </div>
+                        <div className="frames-note">
+                            浏览器把三帧重组为 <b>1 条 message</b>；
+                            靶场用自写帧编码器精确制造这种序列，断言只接受「一条」。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
 }
