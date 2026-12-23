@@ -108,8 +108,9 @@ function buildStandardPlan() {
         for (const payload of ["text", "json", "arraybuffer", "blob"]) {
             const overrides = {send: send.key, payload, binaryType: pick(PAYLOADS, payload).binary ? "arraybuffer" : "blob", group: "send"};
             if (send.key === "beforeOpen") {
-                // CONNECTING 阶段 send 只在 immediate 形态发生；
-                // 该形态下服务端收不到消息，所以配一个「不回包」的服务端
+                // CONNECTING 阶段 send 只在 immediate 形态发生。
+                // 服务端配 echo（能连上、会回包），这样「伪造一条 send」
+                // 在断言上可观测：hook 多出 1 条，服务端实收仍是 0。
                 overrides.shape = "immediate";
                 overrides.server = "silent";
             } else if (send.key === "afterClose") {

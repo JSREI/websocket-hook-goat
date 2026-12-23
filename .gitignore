@@ -11,3 +11,5 @@ website/node_modules/
 website/.vite/
 *.log
 website/tsconfig.tsbuildinfo
+# 本地入口声明，不进仓库（内网地址）
+server-url.txt

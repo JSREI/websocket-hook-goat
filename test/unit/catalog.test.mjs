@@ -382,6 +382,44 @@ test("verify：快照必须分页取回（避免 CDP 单值上限造成的假失
     assert.ok(source.includes("SNAPSHOT_CHUNK_BYTES"), "必须有明确的页大小阈值");
 });
 
+test("faults：每类缺陷都配到了「能暴露它」的 case", async () => {
+    // 这是断言核对机制的前置条件：如果某类缺陷选不到合适的 case，
+    // 它在 fault 报告里就会显示「没有选中任何 case」，机制形同虚设。
+    const { FAULTS, pickCasesForFault } = await import("../../tools/lib/faults.mjs");
+    const generated = Object.values(CATALOG.cases).filter(item => item.generated);
+    for (const fault of FAULTS) {
+        const picked = pickCasesForFault(fault, generated);
+        assert.ok(picked.length >= 1, `缺陷 ${fault.key} 没有选中任何 case`);
+        // 选出的 case 必须与缺陷的观测前提一致
+        if (fault.key === "dropReceive") {
+            for (const item of picked) {
+                assert.equal(item.spec.server, "echo", `${item.id} 应在稳定回包场景，否则「少一条」可能是合法竞态`);
+                assert.equal(item.spec.shape, "single");
+            }
+        }
+        if (fault.key === "fabricateRejectedSend") {
+            for (const item of picked) {
+                assert.equal(item.spec.send, "afterClose", `${item.id} 应有「合法 send + 非法 send」两种，才能观察伪造`);
+            }
+        }
+        if (fault.key === "fragment" || fault.kinds[0] === "fragment") {
+            for (const item of picked) {
+                assert.notEqual(item.spec.parts, "na", `${item.id} 必须是分片场景`);
+            }
+        }
+    }
+});
+
+test("faults：缺陷清单覆盖了断言的核心不变量", async () => {
+    const { FAULTS } = await import("../../tools/lib/faults.mjs");
+    const keys = new Set(FAULTS.map(item => item.key));
+    const required = ["dropSend", "dropReceive", "splitFragments", "wrongCloseCode", "wrongProtocol",
+        "wrongBinaryContent", "duplicateBoth", "wrongBinaryType", "noSnapshot"];
+    for (const key of required) {
+        assert.ok(keys.has(key), `断言不变量缺少对应缺陷：${key}`);
+    }
+});
+
 function makeResult({agent, probe, serverEvents}, caseDef) {
     return runAssertions({
         caseDef: {id: "test-case", title: "test", hard: false, ...caseDef},

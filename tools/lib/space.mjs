@@ -215,8 +215,11 @@ export function isComboValid(combo) {
             return false;
         }
     }
-    // ④ immediate 只有被拒绝的 send：服务端收不到任何消息
-    if (shape === "immediate" && meta.onMessage) {
+    // ④ immediate 形态下，页面唯一的那次 send 在 CONNECTING 阶段被浏览器拒绝，
+    //    服务端永远收不到 client-message。因此「靠收到消息才动作」的服务端剧本
+    //    在这里不会触发；silent 与 reject 两种仍然自洽（前者本来就不回包，
+    //    后者连握手都拒绝）。
+    if (shape === "immediate" && meta.onMessage && combo.server !== "silent") {
         return false;
     }
     // ⑤ 依赖「收到一条回包才动作」的形态与扰动

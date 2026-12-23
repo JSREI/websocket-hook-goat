@@ -43,6 +43,7 @@ import { startServer } from "../server/serve.mjs";
 import { buildCase, megaIdOf } from "../server/case-space.mjs";
 import { SPACE_SIZE, spaceStats } from "./lib/space.mjs";
 import { listRecipes, selectRecipe } from "./lib/recipe.mjs";
+import { FAULTS, faultScriptSource, pickCasesForFault } from "./lib/faults.mjs";
 
 const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -305,7 +306,14 @@ async function runCase(worker, caseDef, context) {
         await call("Runtime.enable");
         // hook 必须早于页面脚本；这是唯一能保证该时序的 CDP 调用
         await call("Page.addScriptToEvaluateOnNewDocument", {source: context.bundle});
-        await call("Page.navigate", {url: `${context.origin}/case/${encodeURIComponent(caseDef.id)}`});
+        // 故障注入：在 hook 之后、页面脚本之前包一层假快照。
+        // 它验证的是「断言有没有牙」——断言必须能抓到这些缺陷。
+        if (context.faultScript) {
+            await call("Page.addScriptToEvaluateOnNewDocument", {source: context.faultScript});
+        }
+        await call("Page.navigate", {
+            url: `${context.origin}/case/${encodeURIComponent(caseDef.runId ?? caseDef.id)}`,
+        });
 
         // 轮询 `__GOAT_DONE`：页面脚本发完消息、标记完成后再取快照。
         // 间隔 100ms 而不是 50ms：每次 evaluate 都是一次跨进程往返，
@@ -340,7 +348,9 @@ async function runCase(worker, caseDef, context) {
         if (process.env.GOAT_DEBUG && snapshot === undefined) {
             console.log(`[debug] ${caseDef.id} 快照取回为空（volume=${caseDef.spec && caseDef.spec.volume}）——可能是 CDP 传输上限或页面未就绪`);
         }
-        const serverEvents = await fetchServerEvents(context.origin, caseDef.id);
+        // 故障核对档的 id 是 <orig>__fault-<key>，服务端按原始 id 记事件
+        const baseId = String(caseDef.id).replace(/__fault-[a-z-]+(?:__[0-9a-z]+)?$/i, "");
+        const serverEvents = await fetchServerEvents(context.origin, baseId);
         if (process.env.GOAT_DEBUG) {
             console.log(`[debug] ${caseDef.id} 服务端事件=${serverEvents.length}，probe=${probe ? "有" : "无"}`);
         }
@@ -650,6 +660,34 @@ async function main() {
         } else {
             selected = loadMegaCases({recipe: recipeName, perAxis: argValue("--per-axis", "2"), only}, shard);
         }
+    } else if (tier === "fault") {
+        // 断言核对：给每个已定义缺陷配 1–3 条最能暴露它的 case。
+        // 期望：全部失败；若某条「没失败」，说明断言有洞。
+        const standard = JSON.parse(fs.readFileSync(CATALOG, "utf8"));
+        const cases = Object.values(standard.cases).filter(item => item.generated);
+        selected = [];
+        const seen = new Set();
+        for (const fault of FAULTS) {
+            for (const item of pickCasesForFault(fault, cases)) {
+                // 同一个 (case, fault) 只跑一次；这个集合跨缺陷去重，
+                // 避免两个缺陷选到同一条 case 时互相污染服务端事件桶。
+                const key = `${item.id}#${fault.key}`;
+                if (seen.has(key)) {
+                    continue;
+                }
+                seen.add(key);
+                selected.push({
+                    ...item,
+                    id: `${item.id}__fault-${fault.key}`,
+                    // 页面用这个 id 连服务端；带上随机后缀，保证每次运行的
+                    // 事件桶互不重叠（同一 case 在标准档与故障档之间也不串）。
+                    runId: `${item.id}__fault-${fault.key}__${String(Date.now()).slice(-6)}`,
+                    fault,
+                    group: "fault",
+                    tier: "fault",
+                });
+            }
+        }
     } else if (tier === "mega-full") {
         iterator = megaFullIterator(shard);
         selected = null;
@@ -675,7 +713,7 @@ async function main() {
     // - anchors / mega / mega-full 档的 id 由 case-space 按索引构造
     //   （目录里不存在这些 id，传给服务端的目录留空即可）
     let serverCases = {};
-    if (["smoke", "standard", "full"].includes(tier)) {
+    if (["smoke", "standard", "full", "fault"].includes(tier)) {
         const catalog = JSON.parse(fs.readFileSync(CATALOG, "utf8"));
         serverCases = catalog.cases;
     }
@@ -750,7 +788,10 @@ async function main() {
     async function runOne(caseDef) {
         return pool.run(async worker => {
             const startedCaseAt = Date.now();
-            const result = await runCase(worker, caseDef, {origin: server.origin, bundle});
+            const faultScript = caseDef.fault
+                ? faultScriptSource(caseDef.fault.faults, 400)
+                : null;
+            const result = await runCase(worker, caseDef, {origin: server.origin, bundle, faultScript});
             const assertions = runAssertions(result);
             const failures = assertions.checks.filter(item => !item.ok);
             const record = {
@@ -760,6 +801,7 @@ async function main() {
                 tier: caseDef.tier,
                 hard: Boolean(caseDef.hard),
                 spec: caseDef.spec ?? null,
+                fault: caseDef.fault ? caseDef.fault.key : null,
                 ok: failures.length === 0,
                 checks: assertions.checks,
                 failures: failures.length,
@@ -847,7 +889,12 @@ async function main() {
     const pages = results.length > 0
         ? `${String(results[0].id).replace("mega-", "")}-${String(results[results.length - 1].id).replace("mega-", "")}`
         : "";
-    const names = reportNames(tier, shard, tier === "mega-full" ? pages : "");
+    // --only 是「局部回归」，不能覆盖整份档位报告：
+    // 下游的 fault-report / coverage / matrix 都依赖完整报告做基线。
+    // 因此 --only 写一份独立的局部报告，档位报告只在全量运行时写。
+    const onlyRun = Boolean(only);
+    const extra = tier === "mega-full" ? pages : (onlyRun ? "only" : "");
+    const names = reportNames(tier, shard, extra);
     fs.mkdirSync(REPORTS, {recursive: true});
     fs.writeFileSync(path.join(REPORTS, names.json), JSON.stringify(report, null, 2));
     fs.writeFileSync(path.join(REPORTS, names.markdown), renderMarkdown(report));

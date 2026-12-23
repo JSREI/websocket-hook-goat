@@ -348,21 +348,46 @@ export function runAssertions(result) {
             `attempts=${JSON.stringify(attempts.slice(0, 6))}`,
         ));
     }
-    if (spec.send === "beforeOpen" || spec.send === "afterClose") {
-        // 握手被拒绝的连接：浏览器连字节都发不出去，hook 一条 send 都不该有
-        if (rejected) {
-            const fabricated = messages.filter(item => item.direction === "send");
-            checks.push(check(
-                "握手被拒绝的连接上没有任何 send 被录制",
-                fabricated.length === 0,
-                fabricated.length > 0 ? `意外录到 ${fabricated.length} 条：${fabricated.map(item => item.text).join(" | ")}` : "正确",
-            ));
-        }
-        // 被拒绝 / 静默丢弃的调用，一条都不能被录成正常消息
+    // 非法时机的 send（CONNECTING / CLOSED）一律不该进入录制。
+    // 早期实现只比「hook send == 服务端实收」：两者都是 0 时也判通过，
+    // 于是一个「把被拒绝的 send 也录下来」的 hook 反倒能过关。
+    // 这里补一条绝对断言：这类 case 的 send 总数必须为 0。
+    // 只有 beforeOpen 的场景「本来就不该有任何 send」：
+    // 页面在 CONNECTING 阶段发的那一条被浏览器拒绝，服务端永远收不到。
+    // afterClose 不同：页面会先正常发一条（合法），关闭后再发第二条（非法），
+    // 所以它的断言是「非法的那条不能出现」，由下面的 send-late 检查负责。
+    // ── 8. 不变量：非法时机的 send 不得被录制 ──────────────
+    //
+    // 两类非法时机语义不同：
+    //   - CONNECTING：浏览器抛 InvalidStateError，服务端永远收不到字节
+    //   - CLOSED    ：浏览器静默丢弃（Chromium 实测），同样收不到
+    // 共同点是「都不该出现一条正常录制」。但 afterClose 的页面会先合法地发
+    // 一条，再用 send-late 触发第二条，所以两者分开断言。
+    if (spec.send === "beforeOpen") {
+        const totalSend = messages.filter(item => item.direction === "send").length;
+        checks.push(check(
+            "CONNECTING 阶段的 send 一条都没有进入录制",
+            totalSend === 0,
+            `hook 录到 ${totalSend} 条 send：${JSON.stringify(messages.filter(item => item.direction === "send").map(item => item.text).slice(0, 4))}`,
+        ));
+    }
+
+    // 握手被拒绝的连接：浏览器连字节都发不出去，hook 一条 send 都不该有
+    if (rejected) {
+        const fabricated = messages.filter(item => item.direction === "send");
+        checks.push(check(
+            "握手被拒绝的连接上没有任何 send 被录制",
+            fabricated.length === 0,
+            fabricated.length > 0 ? `意外录到 ${fabricated.length} 条：${fabricated.map(item => item.text).join(" | ")}` : "正确",
+        ));
+    }
+
+    // 关闭之后的 send：只针对 afterClose（页面会先合法发一条，再发非法的一条）
+    if (spec.send === "afterClose") {
         const late = messages.find(item => String(item.raw || item.text || "").includes("send-late-goat"));
         checks.push(check(
             "关闭之后的 send 没有被录成正常消息",
-            spec.send !== "afterClose" || !late,
+            !late,
             late ? `意外录到：${late.text}` : "未录到（正确）",
         ));
     }

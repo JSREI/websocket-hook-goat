@@ -106,6 +106,44 @@ export function HowToRun() {
 
         <div className="reveal" style={{ marginTop: 34 }}>
           <h3 style={{ fontSize: 17, margin: "0 0 6px", letterSpacing: "-0.01em" }}>
+            怎么证明「断言本身有牙」？
+          </h3>
+          <div className="dim" style={{ fontSize: 13.5, marginBottom: 14 }}>
+            一个靶场最危险的状态不是 hook 有 bug，而是断言什么都放过。我们用缺陷注入来排除这种可能。
+          </div>
+          <div className="tiers">
+            <div className="tier-row head">
+              <span>注入的缺陷</span>
+              <span>必须被抓住</span>
+              <span>由哪条检查</span>
+              <span>说明</span>
+            </div>
+            {[
+              ["漏抓一条发送", "是", "send 条数一致", "从快照里删掉最后一条"],
+              ["漏抓一条接收", "是", "receive 条数一致", "仅稳定回包场景，避免合法竞态"],
+              ["分片被拆成多条", "是", "分片已重组为一条", "复制最后一条 receive"],
+              ["伪造被拒绝的 send", "是", "关闭后 send 不被录制", "凭空插入一条 send-late"],
+              ["关闭码记错 / 子协议未刷新", "是", "closeCode、protocol", "把 1006 改成 1000、清空 protocol"],
+              ["hook 完全不可用", "是", "hook 已挂载并能取快照", "让 __wsSnapshot 返回 null"],
+            ].map(([fault, ok, checkText, note]) => (
+              <div className="tier-row" key={fault}>
+                <span className="tier-name">{fault}</span>
+                <span className="tier-size" style={{ color: "var(--green)" }}>{ok}</span>
+                <span className="tier-time">{checkText}</span>
+                <span className="tier-use">{note}</span>
+              </div>
+            ))}
+          </div>
+          <div className="note">
+            <b>三条判定同时成立才算过</b>：缺陷被抓、由目标检查抓住（不是误打误撞）、
+            同一 case 不注入缺陷时必须通过（不是靶场自己坏了）。
+            第一次运行时它确实抓到了我们断言的真实漏洞，并已修复 ——
+            证据表在仓库 <code>reports/fault-report.md</code>。
+          </div>
+        </div>
+
+        <div className="reveal" style={{ marginTop: 34 }}>
+          <h3 style={{ fontSize: 17, margin: "0 0 6px", letterSpacing: "-0.01em" }}>
             靶场能不能跑在 GitHub Pages 上？
           </h3>
           <div className="dim" style={{ fontSize: 13.5, marginBottom: 14 }}>

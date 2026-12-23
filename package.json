@@ -26,7 +26,9 @@
     "shard": "tools/shard-run.sh",
     "coverage": "node tools/coverage.mjs",
     "matrix": "node tools/matrix.mjs",
-    "all": "npm run generate && npm test && npm run sweep && npm run verify:standard && npm run verify:anchors && npm run matrix"
+    "all": "npm run generate && npm test && npm run sweep && npm run verify:fault && npm run fault:report && npm run verify:standard && npm run verify:anchors && npm run matrix",
+    "verify:fault": "node tools/verify.mjs --tier fault",
+    "fault:report": "node tools/fault-report.mjs"
   },
   "engines": {
     "node": ">=22"

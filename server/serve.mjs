@@ -87,6 +87,13 @@ export async function startServer(options = {}) {
         if (cases[caseId]) {
             return cases[caseId];
         }
+        // 故障核对档（--tier fault）把 case id 变成 <orig>__fault-<key>；
+        // 页面与服务端必须都按「原始 id」取剧本，否则会退化成默认 echo。
+        // 形式：<orig>__fault-<key> 或 <orig>__fault-<key>__<token>
+        const faultMatch = /^(.+)__fault-[a-z-]+(?:__[0-9a-z]+)?$/i.exec(caseId);
+        if (faultMatch && cases[faultMatch[1]]) {
+            return cases[faultMatch[1]];
+        }
         const index = indexOfMegaId(caseId);
         if (index === null) {
             return undefined;
@@ -136,6 +143,9 @@ export async function startServer(options = {}) {
         const caseId = parsed.searchParams.get("case") ?? "";
         const tag = parsed.searchParams.get("tag") ?? "";
         const caseDef = resolveCase(caseId);
+        // 故障核对档的 caseId 是 <orig>__fault-<key>；事件必须记到「原始 id」，
+        // 否则验证器按原 id 查询时拿到空数组，会误判成「服务端没建立连接」。
+        const faultStripped = /^(.+)__fault-[a-z-]+(?:__[0-9a-z]+)?$/i.exec(caseId);
         // 找不到 case 时仍允许连接，用默认 echo：让「页面能连上」这类基础断言始终成立
         const script = chooseScript(caseDef, tag);
         const connection = new Connection(socket, {
@@ -147,7 +157,7 @@ export async function startServer(options = {}) {
             onEvent: event => {
                 recordEvent({
                     ...event,
-                    caseId,
+                    caseId: faultStripped ? faultStripped[1] : caseId,
                     tag,
                     // 字节对象不可序列化，转成 base64 与长度
                     bytes: event.bytes ? Buffer.from(event.bytes).toString("base64") : undefined,

@@ -1,19 +1,25 @@
 # 靶场验收（CI 形态）
 #
-# 为什么这个 workflow 不部署任何东西：
-#   验收的产物是报告（HTML/Markdown/JSON），不是站点。
-#   把它放在 CI 里是为了在 PR 上留下「hook 是否回归」的证据。
+# 这个 workflow 不部署任何东西：产物是报告。
+# 它在 PR 上留下「靶场自测 / 结构扫描 / 断言核对 / 运行时冒烟」的证据。
+#
+# 关于被测对象（websocket-hook）：
+#   它是**私有仓库**，Actions 的默认 GITHUB_TOKEN 读不到它。
+#   因此这里提供两种注入方式，按优先级：
+#     1. GOAT_HOOK_BUNDLE_URL —— 一个可直接下载的 dist/index.js
+#        （release asset / 任意静态地址都行；这是推荐做法）
+#     2. GOAT_HOOK_TOKEN —— 具有该仓库 contents:read 的只读 token，
+#        再配合 GOAT_HOOK_REPO 克隆源码自行构建
+#   两者都没配置时，运行时冒烟会**明确跳过并说明原因**，而不是伪装成功。
 #
 # 需要的浏览器：Chrome 147+ 的 Local Network Access 权限门会让页面到
-# localhost 的导航静默挂起（详见 docs/known-gaps.md 第 7 条）。
-# ubuntu-latest 自带的是 13x 版本，通常可用；若 CI 环境升级到 147+，
-# 本 workflow 会在 smoke 阶段快速失败并给出明确提示，而不是静默超时。
+# localhost 的导航静默挂起（见 docs/known-gaps.md 第 7 条）。
 name: Goat Verify
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 18 * * *" # 每天一次全量 smoke，防止环境漂移
+    - cron: "0 18 * * *" # 每天一次，防止环境漂移
   pull_request:
     paths:
       - "server/**"
@@ -54,6 +60,51 @@ jobs:
           name: sweep-report
           path: reports/sweep-report.md
 
+  faults:
+    name: 断言核对（注入缺陷验牙）
+    runs-on: ubuntu-latest
+    needs: unit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 准备 hook 产物
+        id: bundle
+        env:
+          HOOK_BUNDLE_URL: ${{ secrets.GOAT_HOOK_BUNDLE_URL || vars.GOAT_HOOK_BUNDLE_URL }}
+          HOOK_TOKEN: ${{ secrets.GOAT_HOOK_TOKEN || vars.GOAT_HOOK_TOKEN }}
+          HOOK_REPO: ${{ vars.GOAT_HOOK_REPO || 'https://github.com/JSREI/websocket-hook' }}
+        run: |
+          set -euo pipefail
+          mkdir -p ../websocket-hook/dist
+          if [ -n "${HOOK_BUNDLE_URL:-}" ]; then
+            curl -fsSL "$HOOK_BUNDLE_URL" -o ../websocket-hook/dist/index.js
+            echo "::notice::使用远端产物：$HOOK_BUNDLE_URL"
+          elif [ -n "${HOOK_TOKEN:-}" ]; then
+            git clone --depth 1 "https://x-access-token:${HOOK_TOKEN}@${HOOK_REPO#https://}" ../websocket-hook
+            cd ../websocket-hook && npm ci && npm run build
+            echo "::notice::从私有仓库源码构建"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::未配置 GOAT_HOOK_BUNDLE_URL 或 GOAT_HOOK_TOKEN，跳过依赖 hook 产物的步骤"
+          fi
+
+      - name: 断言核对
+        if: steps.bundle.outputs.available != 'false'
+        run: |
+          node tools/verify.mjs --tier fault --concurrency 2
+          node tools/fault-report.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fault-report
+          path: |
+            reports/verify-report-fault.json
+            reports/fault-report.md
+
   smoke:
     name: 运行时冒烟（真实 Chromium）
     runs-on: ubuntu-latest
@@ -65,19 +116,28 @@ jobs:
           node-version: 22
 
       - name: 准备 hook 产物
-        # 靶场验收的对象是 websocket-hook 的构建产物。
-        # CI 里没有本地 sibling 仓库，因此需要显式拉取：
-        # 由 `GOAT_HOOK_REPO` 指定，默认用官方仓库。
+        id: bundle
+        env:
+          HOOK_BUNDLE_URL: ${{ secrets.GOAT_HOOK_BUNDLE_URL || vars.GOAT_HOOK_BUNDLE_URL }}
+          HOOK_TOKEN: ${{ secrets.GOAT_HOOK_TOKEN || vars.GOAT_HOOK_TOKEN }}
+          HOOK_REPO: ${{ vars.GOAT_HOOK_REPO || 'https://github.com/JSREI/websocket-hook' }}
         run: |
           set -euo pipefail
-          HOOK_REPO="${GOAT_HOOK_REPO:-https://github.com/JSREI/websocket-hook}"
-          git clone --depth 1 "$HOOK_REPO" ../websocket-hook
-          cd ../websocket-hook
-          npm ci
-          npm run build
-          test -f dist/index.js
+          mkdir -p ../websocket-hook/dist
+          if [ -n "${HOOK_BUNDLE_URL:-}" ]; then
+            curl -fsSL "$HOOK_BUNDLE_URL" -o ../websocket-hook/dist/index.js
+            echo "::notice::使用远端产物：$HOOK_BUNDLE_URL"
+          elif [ -n "${HOOK_TOKEN:-}" ]; then
+            git clone --depth 1 "https://x-access-token:${HOOK_TOKEN}@${HOOK_REPO#https://}" ../websocket-hook
+            cd ../websocket-hook && npm ci && npm run build
+            echo "::notice::从私有仓库源码构建"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::未配置 hook 产物来源，跳过冒烟（这不是靶场失败）"
+          fi
 
       - name: 冒烟
+        if: steps.bundle.outputs.available != 'false'
         run: node tools/verify.mjs --tier smoke --concurrency 2
 
       - uses: actions/upload-artifact@v4
