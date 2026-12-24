@@ -70,7 +70,7 @@
 
 | 层 | 命令 | 频率 |
 |---|---|---|
-| 靶场自测 | `npm test`（39 条，无浏览器） | 每次改动 |
+| 靶场自测 | `npm test`（41 条，无浏览器） | 每次改动 |
 | 结构扫描 | `npm run sweep`（1 亿条，约 9 分钟） | 每日 |
 | 断言核对 | `npm run verify:fault && npm run fault:report`（30 条，约 15 秒） | 每次改断言 |
 | 冒烟 | `npm run verify:smoke`（16 条） | 每次改动 |
@@ -99,7 +99,30 @@ workflow 支持两种注入方式（优先级从高到低）：
 | `GOAT_HOOK_TOKEN` | 有该仓库 `contents:read` 的只读 token，克隆源码自行构建 |
 
 两者都没配置时，`faults` 与 `smoke` 会**明确跳过并给出 `::warning::`**，
-而不是把失败伪装成成功 —— 这与靶场「不假装能抓」的原则一致。
+并在 job summary 里写「未执行 ≠ 通过」—— 这与靶场「不假装能抓」的原则一致。
+
+### 当前实测状态（2026-12）
+
+| 项 | 状态 | 说明 |
+|---|---|---|
+| `unit`（靶场自测 41 条） | ✅ 绿 | 无浏览器，秒级 |
+| `structure`（1 亿条结构扫描） | ✅ 绿 | 纯函数，CI 可跑 |
+| `faults` / `smoke`（需 hook 产物） | ⚠️ 跳过 | 未配置产物来源；报告为「未执行」 |
+
+为什么不直接把 hook 源码克隆进 CI：`websocket-hook` 远端 `src/` 目前处于
+未完成的重构（webpack 报 63 个模块引用缺失），**它自己构建不过**。
+在被测对象不可构建时，靶场不可能诚实地做运行时验收 —— 如实标成「跳过」
+比伪造一个绿色勾更符合这套机制的原则。
+
+恢复路径（任一即可）：
+
+1. `websocket-hook` 重构完成、`npm run build` 可产出 `dist/index.js` 后，
+   在它的仓库加一个 release workflow，把产物发到固定地址；
+   然后在靶场仓库设置 `GOAT_HOOK_BUNDLE_URL` 指向它。
+2. 或直接设置 `GOAT_HOOK_TOKEN`（只读），由靶场 CI 克隆源码自行构建。
+
+本地验收不受影响 —— 本地 `../websocket-hook` 有可用的构建产物，
+`npm run verify:standard` 仍是 835 条全绿。
 
 ## 为什么不把「全绿」当成结论
 

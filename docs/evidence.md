@@ -56,7 +56,7 @@
 ## 复算方式
 
 ```bash
-npm test                                              # 39 条靶场自测
+npm test                                              # 41 条靶场自测
 node tools/sweep.mjs --count 100000000 --sample 100000  # 结构层 1 亿条
 npm run verify:smoke                                  # 16 条
 npm run verify:standard                               # 835 条

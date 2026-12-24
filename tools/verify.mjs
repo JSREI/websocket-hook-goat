@@ -386,6 +386,18 @@ async function runCase(worker, caseDef, context) {
     }
 }
 
+/** 读一份已有报告；不存在或损坏时返回 null（局部报告累积用） */
+function readReportIfAny(file) {
+    try {
+        if (!fs.existsSync(file)) {
+            return null;
+        }
+        return JSON.parse(fs.readFileSync(file, "utf8"));
+    } catch (error) {
+        return null;
+    }
+}
+
 function parseJson(text) {
     if (typeof text !== "string" || text.length === 0) {
         return null;
@@ -895,6 +907,24 @@ async function main() {
     const onlyRun = Boolean(only);
     const extra = tier === "mega-full" ? pages : (onlyRun ? "only" : "");
     const names = reportNames(tier, shard, extra);
+    // --only 的局部报告要**累积**：连续多次局部回归应合并成一份，
+    // 否则后一次会把前一次跑过的 case 抹掉，干净基线判断就失去依据。
+    if (onlyRun) {
+        const existing = readReportIfAny(path.join(REPORTS, names.json));
+        if (existing) {
+            const merged = new Map();
+            for (const item of existing.cases ?? []) {
+                merged.set(item.id, item);
+            }
+            for (const item of results) {
+                merged.set(item.id, item);
+            }
+            report.cases = [...merged.values()];
+            report.total = report.cases.length;
+            report.passed = report.cases.filter(item => item.ok).length;
+            report.failed = report.total - report.passed;
+        }
+    }
     fs.mkdirSync(REPORTS, {recursive: true});
     fs.writeFileSync(path.join(REPORTS, names.json), JSON.stringify(report, null, 2));
     fs.writeFileSync(path.join(REPORTS, names.markdown), renderMarkdown(report));

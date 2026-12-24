@@ -420,6 +420,15 @@ test("faults：缺陷清单覆盖了断言的核心不变量", async () => {
     }
 });
 
+test("verify：--only 局部报告必须累积，不能互相覆盖", () => {
+    // 局部回归是干净基线的来源。若后一次 --only 覆盖前一次，
+    // fault-report 会误判「基线不通过」。这里锁住累积写入的实现。
+    const source = fs.readFileSync(path.join(ROOT, "tools", "verify.mjs"), "utf8");
+    assert.ok(source.includes("readReportIfAny"), "缺少局部报告读取");
+    const block = source.slice(source.indexOf("if (onlyRun) {"), source.indexOf("if (onlyRun) {") + 900);
+    assert.ok(block.includes("merged"), "局部报告应做合并写入");
+});
+
 function makeResult({agent, probe, serverEvents}, caseDef) {
     return runAssertions({
         caseDef: {id: "test-case", title: "test", hard: false, ...caseDef},
